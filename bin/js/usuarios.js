@@ -110,25 +110,68 @@ var usuarios;
         }
         ;
         guardarUsuario(esAgregar, datosExistentesU) {
-            const userNuevo = {
-                nombre: document.getElementById("nombre-user").value,
-                apellidoPaterno: document.getElementById("apellidoP-user").value,
-                apellidoMaterno: document.getElementById("apellidoM-user").value,
-                usuario: document.getElementById("usuario-user").value,
-                correo: document.getElementById("correo-user").value,
-                telefono: Number(document.getElementById("telefono-user").value),
-                id_empresa: Number(document.getElementById("id_empresa-user").value),
-            };
-            if (esAgregar) {
-                const maxId = Math.max(0, ...Array.from(this.usuarios.keys()));
-                userNuevo.id = maxId + 1;
-                this.usuarios.set(userNuevo.id, userNuevo);
-            }
-            else if (datosExistentesU) {
-                this.usuarios.set(datosExistentesU.id, Object.assign(Object.assign({}, datosExistentesU), userNuevo));
-            }
-            this.renderTabla(Array.from(this.usuarios.values()));
-            this._ventanaModal.ocultar();
+            return __awaiter(this, void 0, void 0, function* () {
+                const userNuevo = {
+                    nombre: document.getElementById("nombre-user").value,
+                    apellidoPaterno: document.getElementById("apellidoP-user").value,
+                    apellidoMaterno: document.getElementById("apellidoM-user").value,
+                    usuario: document.getElementById("usuario-user").value,
+                    correo: document.getElementById("correo-user").value,
+                    telefono: Number(document.getElementById("telefono-user").value),
+                    id_empresa: Number(document.getElementById("id_empresa-user").value),
+                };
+                if (esAgregar) {
+                    const response = yield fetch(`http://localhost:51743/Service1.svc/AgregarUsuario`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            Nombre: userNuevo.nombre,
+                            APaterno: userNuevo.apellidoPaterno,
+                            AMaterno: userNuevo.apellidoPaterno,
+                            Usuario: userNuevo.usuario,
+                            Id_empresa: userNuevo.id_empresa,
+                            Correo: userNuevo.correo,
+                            Telefono: userNuevo.telefono
+                        })
+                    });
+                    if (!response.ok) {
+                        alert(`No se pudo guardar el usuario: ${response.status} ${response.statusText}`);
+                        throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
+                    }
+                    const maxId = Math.max(0, ...Array.from(this.usuarios.keys()));
+                    userNuevo.id = maxId + 1;
+                    this.usuarios.set(userNuevo.id, userNuevo);
+                    alert("Usuario guardado correctamente!");
+                }
+                else if (datosExistentesU) {
+                    const datos = {
+                        Id: datosExistentesU.id,
+                        Nombre: userNuevo.nombre || null,
+                        APaterno: userNuevo.apellidoPaterno || null,
+                        AMaterno: userNuevo.apellidoPaterno || null,
+                        Usuario: userNuevo.usuario || null,
+                        Id_empresa: userNuevo.id_empresa || null,
+                        Correo: userNuevo.correo || null,
+                        Telefono: userNuevo.telefono || null
+                    };
+                    const response = yield fetch(`http://localhost:51743/Service1.svc/EditarUsuario`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(datos)
+                    });
+                    console.log("datos a editar: ", JSON.stringify(datos));
+                    const data = yield response.json();
+                    console.log("respuesta del backend", data);
+                    if (!response.ok) {
+                        alert(`No se pudo actualizar la empresa: ${response.status} ${response.statusText}`);
+                        throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
+                    }
+                    this.usuarios.set(datosExistentesU.id, Object.assign(Object.assign({}, datosExistentesU), userNuevo));
+                    alert(`Usuario "${userNuevo.nombre}" editada correctamente!`);
+                }
+                this.renderTabla(Array.from(this.usuarios.values()));
+                this._ventanaModal.ocultar();
+            });
         }
         ;
         mostrarModalConfirmacion(usuario) {
@@ -141,11 +184,24 @@ var usuarios;
             const botones = modal.append("div").style("display", "flex").style("gap", "10px");
             botones.append("button")
                 .text("Sí, eliminar")
-                .on("click", () => {
-                this.usuarios.delete(usuario.id);
-                this.renderTabla(Array.from(this.usuarios.values()));
-                this._ventanaModal.ocultar();
-            });
+                .on("click", () => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const response = yield fetch(`http://localhost:51743/Service1.svc/BorrarUsuario/${usuario.id}`, {
+                        method: "DELETE"
+                    });
+                    if (!response.ok) {
+                        throw new Error(`Error al borrar: ${response.status}`);
+                    }
+                    alert(`Usuario eliminado: ${usuario.nombre}`);
+                    this.usuarios.delete(usuario.id);
+                    this.renderTabla(Array.from(this.usuarios.values()));
+                    this._ventanaModal.ocultar();
+                }
+                catch (error) {
+                    alert(`El usuario: ${usuario.nombre} no pudo ser eliminada`);
+                    console.log("Error eliminando usuario: ", error);
+                }
+            }));
             this._ventanaModal.mostrar();
         }
         ;
@@ -289,20 +345,20 @@ var usuarios;
             return __awaiter(this, arguments, void 0, function* (recargarJson = true) {
                 if (recargarJson) {
                     try {
-                        const response = yield fetch("./datos.json");
+                        const response = yield fetch("http://localhost:51743/Service1.svc/ObtenerUsuarios");
                         const data = yield response.json();
                         this.usuarios.clear();
                         for (let i = 0; i < data.length; i++) {
                             const item = data[i];
                             const userNuevo = {
-                                id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
-                                nombre: item.nombre ? String(item.nombre) : "",
-                                apellidoPaterno: item.apellidoPaterno ? String(item.apellidoPaterno) : "",
-                                apellidoMaterno: item.apellidoMaterno ? String(item.apellidoMaterno) : "",
-                                usuario: item.usuario ? String(item.usuario) : "",
-                                id_empresa: item.id_empresa !== undefined && item.id_empresa !== null ? Number(item.id_empresa) : 0,
-                                correo: item.correo ? String(item.correo) : "",
-                                telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0
+                                id: item.Id !== undefined && item.Id !== null ? Number(item.Id) : 0,
+                                nombre: item.Nombre ? String(item.Nombre) : "",
+                                apellidoPaterno: item.APaterno ? String(item.APaterno) : "",
+                                apellidoMaterno: item.AMaterno ? String(item.AMaterno) : "",
+                                usuario: item.Usuario ? String(item.Usuario) : "",
+                                id_empresa: item.Id_empresa !== undefined && item.Id_empresa !== null ? Number(item.Id_empresa) : 0,
+                                correo: item.Correo ? String(item.Correo) : "",
+                                telefono: item.Telefono !== undefined && item.Telefono !== null ? Number(item.Telefono) : 0
                             };
                             this.usuarios.set(userNuevo.id, userNuevo);
                         }

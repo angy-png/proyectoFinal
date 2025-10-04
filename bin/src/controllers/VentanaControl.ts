@@ -13,7 +13,7 @@ namespace ventanaControl {
     export class ventanaControl {
         public _contenedor: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>;
         public _contenido: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>;
-        private _oscurecerCon: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>
+        private _oscurecerCon: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>; 
 
         private configuracion: IVentana;
 
@@ -66,8 +66,6 @@ namespace ventanaControl {
 
             botonCerrar.append("image")
                 .attr("href", "images/icono_cerrar.svg")
-
-
                 .attr("width", 30)
                 .attr("height", 30)
                 .on("click", () => {

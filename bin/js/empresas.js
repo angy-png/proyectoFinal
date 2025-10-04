@@ -107,24 +107,67 @@ var empresas;
         }
         ;
         guardarEmpresa(esAgregar, datosExistentes) {
-            const nuevaEmpresa = {
-                nombre: document.getElementById("nombre-empre").value,
-                rfc: document.getElementById("rfc-empre").value,
-                telefono: Number(document.getElementById("telefono-empre").value),
-                activo: document.getElementById("activo-empre").value === "true",
-                fechaRegistro: new Date(document.getElementById("fechaRegistro-empre").value),
-            };
-            if (esAgregar) {
-                const maxId = Math.max(0, ...Array.from(this.empresas.keys()));
-                nuevaEmpresa.id = maxId + 1;
-                this.empresas.set(nuevaEmpresa.id, nuevaEmpresa);
-            }
-            else if (datosExistentes) {
-                this.empresas.set(datosExistentes.id, Object.assign(Object.assign({}, datosExistentes), nuevaEmpresa));
-            }
-            this.renderTabla(Array.from(this.empresas.values()));
-            this._ventanaModal.ocultar();
-            this.notificarCambio();
+            return __awaiter(this, void 0, void 0, function* () {
+                const nuevaEmpresa = {
+                    nombre: document.getElementById("nombre-empre").value,
+                    rfc: document.getElementById("rfc-empre").value,
+                    telefono: Number(document.getElementById("telefono-empre").value),
+                    activo: document.getElementById("activo-empre").value === "true",
+                    fechaRegistro: new Date(document.getElementById("fechaRegistro-empre").value),
+                };
+                if (esAgregar) {
+                    const response = yield fetch(`http://localhost:51743/Service1.svc/AgregarEmpresa`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            Nombre: nuevaEmpresa.nombre,
+                            Rfc: nuevaEmpresa.rfc,
+                            Telefono: nuevaEmpresa.telefono,
+                            Activo: nuevaEmpresa.activo,
+                            FechaRegistro: nuevaEmpresa.fechaRegistro
+                        })
+                    });
+                    // Leer la respuesta como JSON
+                    const data = yield response.json();
+                    console.log("datos de data:", data);
+                    if (!response.ok) {
+                        alert(`No se pudo guardar la empresa: ${response.status} ${response.statusText}`);
+                        throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
+                    }
+                    const maxId = Math.max(0, ...Array.from(this.empresas.keys()));
+                    nuevaEmpresa.id = maxId + 1;
+                    this.empresas.set(nuevaEmpresa.id, nuevaEmpresa);
+                    // Notificar al usuario
+                    alert("¡Empresa guardada correctamente!");
+                }
+                else if (datosExistentes) {
+                    const datos = {
+                        Id: datosExistentes.id,
+                        Nombre: nuevaEmpresa.nombre || null,
+                        Rfc: nuevaEmpresa.rfc || null,
+                        Telefono: nuevaEmpresa.telefono || null,
+                        Activo: nuevaEmpresa.activo,
+                        FechaRegistro: nuevaEmpresa.fechaRegistro || null
+                    };
+                    const response = yield fetch(`http://localhost:51743/Service1.svc/EditarEmpresa`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(datos)
+                    });
+                    console.log("datos a editar: ", JSON.stringify(datos));
+                    const data = yield response.json();
+                    console.log("respuesta del backend", data);
+                    if (!response.ok) {
+                        alert(`No se pudo actualizar la empresa: ${response.status} ${response.statusText}`);
+                        throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
+                    }
+                    this.empresas.set(datosExistentes.id, Object.assign(Object.assign({}, datosExistentes), nuevaEmpresa));
+                    alert(`¡Empresa "${nuevaEmpresa.nombre}" editada correctamente!`);
+                }
+                this.renderTabla(Array.from(this.empresas.values()));
+                this._ventanaModal.ocultar();
+                this.notificarCambio();
+            });
         }
         ;
         mostrarModalConfirmacion(empresa) {
@@ -137,12 +180,25 @@ var empresas;
             const botones = modal.append("div").style("display", "flex").style("gap", "10px");
             botones.append("button")
                 .text("Sí, eliminar")
-                .on("click", () => {
-                this.empresas.delete(empresa.id);
-                this.renderTabla(Array.from(this.empresas.values()));
-                this._ventanaModal.ocultar();
-                this.notificarCambio();
-            });
+                .on("click", () => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const response = yield fetch(`http://localhost:51743/Service1.svc/BorrarEmpresa/${empresa.id}`, {
+                        method: "DELETE"
+                    });
+                    if (!response.ok) {
+                        throw new Error(`Error al borrar: ${response.status}`);
+                    }
+                    alert(`Empresa eliminada:  ${empresa.nombre}`);
+                    this.empresas.delete(empresa.id);
+                    this.renderTabla(Array.from(this.empresas.values()));
+                    this._ventanaModal.ocultar();
+                    this.notificarCambio();
+                }
+                catch (error) {
+                    alert(`La empresa: ${empresa.nombre} no pudo ser eliminada`);
+                    console.log("error eliminando empresas:", error);
+                }
+            }));
             this._ventanaModal.mostrar();
         }
         ;
@@ -173,7 +229,7 @@ var empresas;
         filtrar(nombre) {
             const filtrados = Array.from(this.empresas.values()) //map a array 
                 .filter(u => {
-                // Filtrar por nombre si se escribió algo, true si nombre es vacío, null, undefined, etc.  ||=o
+                // Filtrar por nombre si se escribió algo, true si nombre es vacío, null, undefined, etc.  (|| = o)
                 const coincideNombre = !nombre || u.nombre.toLowerCase().includes(nombre.toLowerCase());
                 return coincideNombre;
             });
@@ -204,8 +260,8 @@ var empresas;
                 const flechas = cont.append("span")
                     .style("display", "flex")
                     .style("flex-direction", "column")
-                    .style("line-height", "8px");
-                const asc = flechas.append("span")
+                    .style("line-height", "20px");
+                flechas.append("span")
                     .attr("class", `flecha-asc-${campo}`)
                     .style("cursor", "pointer")
                     .style("font-size", "10px")
@@ -218,7 +274,7 @@ var empresas;
                     direccionActiva = "asc";
                     actualizarFlechas();
                 });
-                const desc = flechas.append("span")
+                flechas.append("span")
                     .attr("class", `flecha-desc-${campo}`)
                     .style("cursor", "pointer")
                     .style("font-size", "10px")
@@ -252,7 +308,8 @@ var empresas;
                     const flechaAsc = th.select(`[class*="flecha-asc"]`);
                     const flechaDesc = th.select(`[class*="flecha-desc"]`);
                     if (flechaAsc.empty() || flechaDesc.empty())
-                        continue;
+                        continue; //verifica que el th tenga ambas flechas 
+                    //regresa el nombre de laclase son .atrr("class") y verifica si contiene el valor de columnaActiva 
                     const esColumnaActiva = columnaActiva && ((_a = flechaAsc.attr("class")) === null || _a === void 0 ? void 0 : _a.includes(columnaActiva));
                     flechaAsc.style("color", esColumnaActiva && direccionActiva === "asc" ? "black" : "gray");
                     flechaDesc.style("color", esColumnaActiva && direccionActiva === "desc" ? "black" : "gray");
@@ -265,27 +322,30 @@ var empresas;
             return __awaiter(this, arguments, void 0, function* (recargarJson = true) {
                 if (recargarJson) {
                     try {
-                        const response = yield fetch("./empresas.json");
+                        const response = yield fetch("http://localhost:51743/Service1.svc/ObtenerEmpresas");
+                        console.log("Response status:", response.status);
                         const data = yield response.json();
+                        console.log("Data recibida:", data);
                         this.empresas.clear();
                         for (let i = 0; i < data.length; i++) {
                             const item = data[i];
                             const empreNueva = {
-                                id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
-                                nombre: item.nombre ? String(item.nombre) : "",
-                                rfc: item.rfc ? String(item.rfc) : "",
-                                telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0,
-                                activo: item.activo !== undefined && item.activo !== null ? item.activo == true || item.activo === "true" : false,
-                                fechaRegistro: item.fechaRegistro ? new Date(item.fechaRegistro) : new Date()
+                                id: item.Id !== undefined && item.Id !== null ? Number(item.Id) : 0,
+                                nombre: item.Nombre ? String(item.Nombre) : "No existe",
+                                rfc: item.Rfc ? String(item.Rfc) : "No existe",
+                                telefono: item.Telefono !== undefined && item.Telefono !== null ? Number(item.Telefono) : 0,
+                                activo: item.Activo !== undefined && item.Activo !== null ? item.Activo == true || item.Activo === "true" : false,
+                                fechaRegistro: item.FechaRegistro ? new Date(item.FechaRegistro) : new Date()
                             };
                             this.empresas.set(empreNueva.id, empreNueva);
-                            console.log("nueva empresa" + empreNueva.fechaRegistro);
+                            console.log("nueva empresa" + empreNueva.telefono);
                         }
                     }
                     catch (error) {
                         console.error("Error al cargar o parsear empresas.json:", error);
                     }
                     this.renderTabla(Array.from(this.empresas.values()));
+                    console.log(Array.from(this.empresas.values()));
                 }
             });
         }
@@ -298,6 +358,7 @@ var empresas;
                 .data(data, d => d.id)
                 .join(enter => {
                 const tr = enter.append("tr");
+                console.log("Datos a renderizar en tabla:", data);
                 const acciones = tr.append("td")
                     .classed("acciones", true)
                     .style("border", "1px solid black")
@@ -323,6 +384,8 @@ var empresas;
                     .on("click", (event, d) => this.mostrarModalConfirmacion(d));
                 for (let i = 0; i < columnas.length; i++) {
                     const clave = columnas[i];
+                    console.log("valos en enter");
+                    console.log(columnas[i]);
                     tr.append("td")
                         .classed(`data-col-${i}`, true)
                         .style("border", "1px solid black")
