@@ -1,7 +1,7 @@
 
 namespace empresas {
 
-    export interface I_empresas {
+    export interface iEmpresa {
         id: number,
         nombre: string,
         rfc: string,
@@ -11,10 +11,17 @@ namespace empresas {
     }
 
     export class C_empresas {
-        public empresas: Map<number, I_empresas> = new Map();
-        private _ventana: ventanaControl.ventanaControl;
-        private _ventanaModal: ventanaControl.ventanaControl;
+        public empresas: Map<number, iEmpresa> = new Map();
+
+        private empresasFiltrados: iEmpresa[] = [];
+
+        private _ventanaEmpresa: ventanaControl.ventanaControl;
+        private _ventanaFormulario: ventanaControl.ventanaControl;
+        private _ventanaConfirmacion: ventanaControl.ventanaControl;
         private _conten: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>;
+
+        trHead;
+        elementoAntes: d3.Selection<SVGSVGElement, unknown, HTMLElement, any>;
 
         private formatFecha = d3.timeFormat("%d/%m/%Y, %I:%M:%S %p");
         private formatInputFecha = d3.timeFormat("%Y-%m-%dT%H:%M");
@@ -22,8 +29,12 @@ namespace empresas {
         private onEmpresasChange?: () => void;
 
         constructor() {
-            this.pantPrincipal()
-            this.crearVentanaModalEmpresa();
+            this.pantallaEmpresa()
+            this.formularioEmpresa();
+            this.confirmacionEmpresa();
+
+            this.contenidoFormulario();
+
             this.crearControles();
             this.crearTabla();
             this.cargar();
@@ -43,15 +54,15 @@ namespace empresas {
         }
 
         //Extrae lo que contiene mapa
-        public getEmpresas(): Map<number, I_empresas> {
+        public getEmpresas(): Map<number, iEmpresa> {
             console.log("Empresas cargadas")
             console.log(this.empresas);
             return this.empresas;
         };
 
         //Pantallas principales
-        public pantPrincipal() {
-            this._ventana = new ventanaControl.ventanaControl({
+        public pantallaEmpresa() {
+            this._ventanaEmpresa = new ventanaControl.ventanaControl({
                 id: "VentanaEmpresas",
                 ancho: 900, alto: 400,
                 colorFondo: "white", titulo: "Empresas",
@@ -59,11 +70,11 @@ namespace empresas {
                     console.log("ventana empresas fue cerrada");
                 },
             });
-            this._conten = this._ventana._contenedor;
+            this._conten = this._ventanaEmpresa._contenedor;
         };
 
-        private crearVentanaModalEmpresa(): void {
-            this._ventanaModal = new ventanaControl.ventanaControl({
+        private formularioEmpresa(): void {
+            this._ventanaFormulario = new ventanaControl.ventanaControl({
                 id: "modal-empresa",
                 ancho: 400,
                 alto: 350,
@@ -76,40 +87,49 @@ namespace empresas {
             });
         };
 
+        private confirmacionEmpresa(): void {
+            this._ventanaConfirmacion = new ventanaControl.ventanaControl({
+                id: "condirmacion-empresa",
+                ancho: 400,
+                alto: 350,
+                colorFondo: "#e39883ff",
+                titulo: "Empresa",
+                modal: true,
+                onClose: () => console.log("confirmacion empresa cerrado"),
+            });
+        }
+
         //Contenido del modal de empresas
-        private crearContenidoModalEmpresa(): void {
-            this._ventanaModal.limpiarContenido();
-            const modal = this._ventanaModal._contenido;
+        private contenidoFormulario(): void {
+            const formulario = this._ventanaFormulario._contenido;
 
-            modal.append("h3").attr("id", "titulo-modal-empre");
+            formulario.append("h3").attr("id", "titulo-modal-empre");
 
-            modal.append("p").text("Nombre");
-            modal.append("input").attr("id", "nombre-empre");
+            formulario.append("p").text("Nombre");
+            formulario.append("input").attr("id", "nombre-empre");
 
-            modal.append("p").text("RFC");
-            modal.append("input").attr("id", "rfc-empre");
+            formulario.append("p").text("RFC");
+            formulario.append("input").attr("id", "rfc-empre");
 
-            modal.append("p").text("Teléfono");
-            modal.append("input").attr("id", "telefono-empre");
+            formulario.append("p").text("Teléfono");
+            formulario.append("input").attr("id", "telefono-empre");
 
-            modal.append("p").text("Activo");
-            const select = modal.append("select").attr("id", "activo-empre");
+            formulario.append("p").text("Activo");
+            const select = formulario.append("select").attr("id", "activo-empre");
             select.append("option").attr("value", "true").text("Sí");
             select.append("option").attr("value", "false").text("No");
 
-            modal.append("p").text("Fecha de registro");
-            modal.append("input").attr("id", "fechaRegistro-empre").attr("type", "datetime-local");
+            formulario.append("p").text("Fecha de registro");
+            formulario.append("input").attr("id", "fechaRegistro-empre").attr("type", "datetime-local");
 
-            modal.append("button")
+            formulario.append("button")
                 .text("Guardar")
                 .attr("id", "btn-guardar-empre")
                 .style("margin-right", "10px");
-            this._ventanaModal.mostrar();
         };
 
         //Mostrar modal de agregar, editar o eliminar y hacer lo correspondiente
-        private abrirModalEmpresa(esAgregar: boolean, datosExistentes?: I_empresas): void {
-            this.crearContenidoModalEmpresa();
+        private abrirFormulario(esAgregar: boolean, datosExistentes?: iEmpresa): void {
 
             d3.select("#titulo-modal-empre").text(esAgregar ? "Agregar empresa" : "Editar empresa");
 
@@ -119,14 +139,21 @@ namespace empresas {
                 (document.getElementById("telefono-empre") as HTMLInputElement).value = datosExistentes.telefono.toString();
                 (document.getElementById("activo-empre") as HTMLSelectElement).value = datosExistentes.activo ? "true" : "false";
                 (document.getElementById("fechaRegistro-empre") as HTMLInputElement).value = this.formatInputFecha(datosExistentes.fechaRegistro);
+            } else {
+                (document.getElementById("nombre-empre") as HTMLInputElement).value = "";
+                (document.getElementById("rfc-empre") as HTMLInputElement).value = "";
+                (document.getElementById("telefono-empre") as HTMLInputElement).value = "";
+                (document.getElementById("activo-empre") as HTMLSelectElement).value = "true";
+                (document.getElementById("fechaRegistro-empre") as HTMLInputElement).value = this.formatInputFecha(new Date());
             }
             document.getElementById("btn-guardar-empre")!.onclick = () => {
                 this.guardarEmpresa(esAgregar, datosExistentes);
             };
+            this._ventanaFormulario.mostrar();
         };
 
-        private async guardarEmpresa(esAgregar: boolean, datosExistentes?: I_empresas) {
-            const nuevaEmpresa: Partial<I_empresas> = {
+        private async guardarEmpresa(esAgregar: boolean, datosExistentes?: iEmpresa) {
+            const nuevaEmpresa: Partial<iEmpresa> = {
                 nombre: (document.getElementById("nombre-empre") as HTMLInputElement).value,
                 rfc: (document.getElementById("rfc-empre") as HTMLInputElement).value,
                 telefono: Number((document.getElementById("telefono-empre") as HTMLInputElement).value),
@@ -156,10 +183,9 @@ namespace empresas {
                     throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
                 }
 
-
                 const maxId = Math.max(0, ...Array.from(this.empresas.keys()));
                 nuevaEmpresa.id = maxId + 1;
-                this.empresas.set(nuevaEmpresa.id!, nuevaEmpresa as I_empresas);
+                this.empresas.set(nuevaEmpresa.id!, nuevaEmpresa as iEmpresa);
 
 
                 // Notificar al usuario
@@ -189,52 +215,58 @@ namespace empresas {
                     alert(`No se pudo actualizar la empresa: ${response.status} ${response.statusText}`);
                     throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
                 }
-                this.empresas.set(datosExistentes.id, { ...datosExistentes, ...nuevaEmpresa } as I_empresas);
-                
-            alert(`¡Empresa "${nuevaEmpresa.nombre}" editada correctamente!`);
+                this.empresas.set(datosExistentes.id, { ...datosExistentes, ...nuevaEmpresa } as iEmpresa);
+
+                alert(`¡Empresa "${nuevaEmpresa.nombre}" editada correctamente!`);
             }
             this.renderTabla(Array.from(this.empresas.values()));
-            this._ventanaModal.ocultar();
+            this._ventanaFormulario.ocultar();
             this.notificarCambio();
- 
+
         };
 
-        private mostrarModalConfirmacion(empresa: I_empresas): void {
-            this._ventanaModal.limpiarContenido();
-            const modal = this._ventanaModal._contenido;
+        private abrirConfirmacion(empresa: iEmpresa): void {
+            const confirmacion = this._ventanaConfirmacion._contenido;
 
-            modal.append("h2").text("Confirmar eliminación");
-            modal.append("p")
-                .text(`¿Estás seguro de que deseas eliminar la empresa "${empresa.nombre}"?`)
-                .style("margin-bottom", "20px");
+            let mensaje = confirmacion.select<HTMLParagraphElement>("p");
 
-            const botones = modal.append("div").style("display", "flex").style("gap", "10px");
+            // Si ya existe p, solo actualizamos el texto
+            if (!mensaje.empty()) {
+                mensaje.text(`¿Estás seguro de que deseas eliminar la empresa "${empresa.nombre}"?`);
+            } else {
+                confirmacion.append("h2").text("Confirmar eliminación");
+                confirmacion.append("p")
+                    .text(`¿Estás seguro de que deseas eliminar la empresa "${empresa.nombre}"?`)
+                    .style("margin-bottom", "20px");
 
-            botones.append("button")
-                .text("Sí, eliminar")
-                .on("click", async () => {
-                    try {
-                        const response = await fetch(`http://localhost:51743/Service1.svc/BorrarEmpresa/${empresa.id}`, {
-                            method: "DELETE"
-                        });
+                const botones = confirmacion.append("div").style("display", "flex").style("gap", "10px");
 
-                        if (!response.ok) {
-                            throw new Error(`Error al borrar: ${response.status}`);
+                botones.append("button")
+                    .text("Sí, eliminar")
+                    .on("click", async () => {
+                        try {
+                            const response = await fetch(`http://localhost:51743/Service1.svc/BorrarEmpresa/${empresa.id}`, {
+                                method: "DELETE"
+                            });
+
+                            if (!response.ok) {
+                                throw new Error(`Error al borrar: ${response.status}`);
+                            }
+                            alert(`Empresa eliminada:  ${empresa.nombre}`)
+
+                            this.empresas.delete(empresa.id);
+                            this.renderTabla(Array.from(this.empresas.values()));
+                            this._ventanaConfirmacion.ocultar();
+                            this.notificarCambio();
+
+                        } catch (error) {
+                            alert(`La empresa: ${empresa.nombre} no pudo ser eliminada`)
+                            console.log("error eliminando empresas:", error);
                         }
-                        alert(`Empresa eliminada:  ${empresa.nombre}`)
 
-                        this.empresas.delete(empresa.id);
-                        this.renderTabla(Array.from(this.empresas.values()));
-                        this._ventanaModal.ocultar();
-                        this.notificarCambio();
-
-                    } catch (error) {
-                        alert(`La empresa: ${empresa.nombre} no pudo ser eliminada`)
-                        console.log("error eliminando empresas:", error);
-                    }
-
-                });
-            this._ventanaModal.mostrar();
+                    });
+            }
+            this._ventanaConfirmacion.mostrar();
         };
 
         //Controles de busqueda por nombre y boton de agregar nueva empresa
@@ -262,17 +294,17 @@ namespace empresas {
                 .attr("height", 30)
                 .style("cursor", "pointer")
                 .style("margin-left", "auto")
-                .on("click", () => this.abrirModalEmpresa(true));
+                .on("click", () => this.abrirFormulario(true));
         };
 
         private filtrar(nombre: string) {
-            const filtrados = Array.from(this.empresas.values()) //map a array 
+            this.empresasFiltrados = Array.from(this.empresas.values()) //map a array 
                 .filter(u => {
                     // Filtrar por nombre si se escribió algo, true si nombre es vacío, null, undefined, etc.  (|| = o)
                     const coincideNombre = !nombre || u.nombre.toLowerCase().includes(nombre.toLowerCase());
                     return coincideNombre;
                 });
-            this.renderTabla(filtrados);
+            this.renderTabla(this.empresasFiltrados);
         };
 
         //Crear la tabla base 
@@ -283,107 +315,94 @@ namespace empresas {
                 .style("border-collapse", "collapse")
                 .style("margin-top", "20px");
 
-            let columnaActiva: keyof I_empresas | null = null;
-            let direccionActiva: 'asc' | 'desc' | null = null;
-
             const thead = tabla.append("thead");
-            const trHead = thead.append("tr");
+            this.trHead = thead.append("tr");
 
-            const crearColumnaOrdenable = (titulo: string, campo: keyof I_empresas) => {
-                const th = trHead.append("th")
-                    .style("border", "1px solid black")
-                    .style("background-color", "#bde9c4ff")
-                    .style("padding", "4px");
-
-                const cont = th.append("div")
-                    .style("display", "flex")
-                    .style("justify-content", "space-between")
-                    .style("align-items", "center");
-
-                cont.append("span").text(titulo);
-
-                const flechas = cont.append("span")
-                    .style("display", "flex")
-                    .style("flex-direction", "column")
-                    .style("line-height", "20px");
-
-                flechas.append("span")
-                    .attr("class", `flecha-asc-${campo}`)
-                    .style("cursor", "pointer")
-                    .style("font-size", "10px")
-                    .style("color", "gray")
-                    .text("▲")
-                    .on("click", () => {
-                        const datosOrdenados = usuarios.ordenar(Array.from(this.empresas.values()), campo, true);
-                        this.renderTabla(datosOrdenados);
-                        columnaActiva = campo;
-                        direccionActiva = "asc";
-                        actualizarFlechas();
-                    });
-
-                flechas.append("span")
-                    .attr("class", `flecha-desc-${campo}`)
-                    .style("cursor", "pointer")
-                    .style("font-size", "10px")
-                    .style("color", "gray")
-                    .text("▼")
-                    .on("click", () => {
-                        const datosOrdenados = usuarios.ordenar(Array.from(this.empresas.values()), campo, false);
-                        this.renderTabla(datosOrdenados);
-                        columnaActiva = campo;
-                        direccionActiva = "desc";
-                        actualizarFlechas();
-                    });
-            };
-
-            trHead.append("th")
+            this.trHead.append("th")
                 .text("Acciones")
                 .style("border", "1px solid black")
                 .style("background-color", "#bde9c4ff")
                 .style("padding", "4px");
 
-            crearColumnaOrdenable("Nombre", "nombre");
-            crearColumnaOrdenable("RFC", "rfc");
-            crearColumnaOrdenable("Teléfono", "telefono");
-            crearColumnaOrdenable("Activo", "activo");
-            crearColumnaOrdenable("Fecha registro", "fechaRegistro");
+            this.crearColumnaOrdenable("Nombre", "nombre");
+            this.crearColumnaOrdenable("RFC", "rfc");
+            this.crearColumnaOrdenable("Teléfono", "telefono");
+            this.crearColumnaOrdenable("Activo", "activo");
+            this.crearColumnaOrdenable("Fecha registro", "fechaRegistro");
 
             //Cuerpo de tabla
             tabla.append("tbody").attr("id", "tabla-empresas-body");
+        };
 
-            const actualizarFlechas = () => {
-                const thElements = trHead.selectAll("th").nodes();
 
-                for (let i = 0; i < thElements.length; i++) {
-                    const th = d3.select(thElements[i]);
+        private crearColumnaOrdenable(titulo: string, campo: keyof iEmpresa): void {
+            const th = this.trHead.append("th")
+                .style("border", "1px solid black")
+                .style("background-color", "#bde9c4ff")
+                .style("padding", "4px");
 
-                    const flechaAsc = th.select(`[class*="flecha-asc"]`);
-                    const flechaDesc = th.select(`[class*="flecha-desc"]`);
+            const cont = th.append("div")
+                .style("display", "flex")
+                .style("justify-content", "space-between")
+                .style("align-items", "center");
 
-                    if (flechaAsc.empty() || flechaDesc.empty()) continue; //verifica que el th tenga ambas flechas 
+            cont.append("span").text(titulo);
 
-                    //regresa el nombre de laclase son .atrr("class") y verifica si contiene el valor de columnaActiva 
-                    const esColumnaActiva = columnaActiva && flechaAsc.attr("class")?.includes(columnaActiva);
+            const flechas = cont.append("span")
+                .style("display", "flex")
+                .style("flex-direction", "column")
+                .style("line-height", "20px");
 
-                    flechaAsc.style("color", esColumnaActiva && direccionActiva === "asc" ? "black" : "gray");
-                    flechaDesc.style("color", esColumnaActiva && direccionActiva === "desc" ? "black" : "gray");
-                }
-            };
+            flechas.append("span")
+                .attr("class", `flecha-asc-${campo}`)
+                .style("cursor", "pointer")
+                .style("font-size", "10px")
+                .style("color", "gray")
+                .text("▲")
+                .on("click", (event, d) => {
+                    if (this.elementoAntes) {
+                        this.elementoAntes.style("color", "gray");
+                    }
+                    const datosOrdenados = usuarios.ordenar(this.empresasFiltrados, campo, true);
+                    this.empresasFiltrados = datosOrdenados;
+                    this.renderTabla(datosOrdenados);
+
+                    var ele = d3.select(event.currentTarget).style("color", "black");
+                    this.elementoAntes = ele;
+
+                });
+
+            flechas.append("span")
+                .attr("class", `flecha-desc-${campo}`)
+                .style("cursor", "pointer")
+                .style("font-size", "10px")
+                .style("color", "gray")
+                .text("▼")
+                .on("click", (event, d) => {
+                    if (this.elementoAntes)
+                        this.elementoAntes.style("color", "gray");
+
+                    const datosOrdenados = usuarios.ordenar(this.empresasFiltrados, campo, false);
+                    this.empresasFiltrados = datosOrdenados;
+                    this.renderTabla(datosOrdenados);
+
+                    var ele = d3.select(event.currentTarget).style("color", "black");
+                    this.elementoAntes = ele;
+                });
         };
 
         //extraer los datos y verificar que cumpla con la interfaz 
-        public async cargar(recargarJson: boolean = true) {
+        public async cargarrrrr(recargarJson: boolean = true) {
             if (recargarJson) {
                 try {
                     const response = await fetch("http://localhost:51743/Service1.svc/ObtenerEmpresas");
                     console.log("Response status:", response.status);
                     const data = await response.json();
                     console.log("Data recibida:", data);
-                    this.empresas.clear();
 
                     for (let i = 0; i < data.length; i++) {
                         const item = data[i];
-                        const empreNueva: I_empresas = {
+                        const empreNueva: iEmpresa = {
                             id: item.Id !== undefined && item.Id !== null ? Number(item.Id) : 0,
                             nombre: item.Nombre ? String(item.Nombre) : "No existe",
                             rfc: item.Rfc ? String(item.Rfc) : "No existe",
@@ -402,13 +421,43 @@ namespace empresas {
             }
         };
 
+        //extraer los datos y verificar que cumpla con la interfaz 
+        public async cargar(recargarJson: boolean = true) {
+            if (recargarJson) {
+                try {
+                    const response = await fetch("./empresas.json");
+                    const data = await response.json();
+                  
+
+                    for (let i = 0; i < data.length; i++) {
+                        const item = data[i];
+
+                        const empreNueva: iEmpresa = {
+                            id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
+                            nombre: item.nombre ? String(item.nombre) : "",
+                            rfc: item.rfc ? String(item.rfc) : "",
+                            telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0,
+                            activo: item.activo !== undefined && item.activo !== null ? item.activo == true || item.activo === "true" : false,
+                            fechaRegistro: item.fechaRegistro ? new Date(item.fechaRegistro) : new Date()
+                        }
+                        this.empresas.set(empreNueva.id, empreNueva);
+                        console.log("nueva empresa" + empreNueva.fechaRegistro)
+                    }
+                } catch (error) {
+                    console.error("Error al cargar o parsear empresas.json:", error);
+                }
+                 this.empresasFiltrados = Array.from(this.empresas.values());
+                this.renderTabla(this.empresasFiltrados);
+            }
+        };
+
         //renderizar la tabla al agregar, editar y eliminar
-        private renderTabla(data: I_empresas[]): void {
+        private renderTabla(data: iEmpresa[]): void {
             const tbody = d3.select("#tabla-empresas-body");
 
             const columnas = ["nombre", "rfc", "telefono", "activo", "fechaRegistro"];
 
-            const filas = tbody.selectAll<HTMLTableElement, I_empresas>("tr")
+            const filas = tbody.selectAll<HTMLTableElement, iEmpresa>("tr")
                 .data(data, d => d.id)
 
                 .join(
@@ -431,9 +480,10 @@ namespace empresas {
                             .attr("width", 20)
                             .attr("height", 20)
                             .style("cursor", "pointer")
+                            // Evento del DOM y dato asociado al elemento
                             .on("click", (event, d) => {
                                 const usuarioActualizado = this.empresas.get(d.id);
-                                if (usuarioActualizado) this.abrirModalEmpresa(false, usuarioActualizado);
+                                if (usuarioActualizado) this.abrirFormulario(false, usuarioActualizado);
 
                             })
 
@@ -442,7 +492,7 @@ namespace empresas {
                             .attr("width", 20)
                             .attr("height", 20)
                             .style("cursor", "pointer")
-                            .on("click", (event, d) => this.mostrarModalConfirmacion(d));
+                            .on("click", (event, d) => this.abrirConfirmacion(d));
 
 
                         for (let i = 0; i < columnas.length; i++) {
@@ -485,11 +535,11 @@ namespace empresas {
         };
 
         public abrirPantallaEmpresas(): void {
-            this._ventana.mostrar();
+            this._ventanaEmpresa.mostrar();
         };
 
         public cerrarPantallaEmpresas(): void {
-            this._ventana.ocultar();
+            this._ventanaEmpresa.ocultar();
         };
     }
 }

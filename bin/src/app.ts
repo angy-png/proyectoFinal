@@ -1,7 +1,7 @@
 namespace app {
     export class main {
         _circ: circulos.SvgCirculo | null = null;
-        _user: usuarios.Usuarios | null = null;
+        _user: usuarios.C_Usuarios | null = null;
         _empre: empresas.C_empresas | null = null;
 
         constructor() {
@@ -24,7 +24,7 @@ namespace app {
                     if (!this._empre) this._empre = new empresas.C_empresas();
 
                     if (!this._user) {
-                        this._user = new usuarios.Usuarios(this._empre!);
+                        this._user = new usuarios.C_Usuarios(this._empre!);
 
                         // Registra el callback
                         // Aquí se le pasa a setOnEmpresasChange una función que llama a renderTabla y llenarSelectEmpresas

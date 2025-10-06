@@ -1,5 +1,5 @@
 namespace usuarios {
-    export interface I_Usuarios {
+    export interface iUsuario {
         id: number;
         nombre: string;
         apellidoPaterno: string;
@@ -10,26 +10,38 @@ namespace usuarios {
         telefono: number;
     }
 
-    export class Usuarios {
+    export class C_Usuarios {
         private empresas: empresas.C_empresas; // referencia a C_empresas
+        public usuarios: Map<number, iUsuario> = new Map();
 
-        public usuarios: Map<number, I_Usuarios> = new Map();
-        private _ventanaModal: ventanaControl.ventanaControl;
-        private _ventana: ventanaControl.ventanaControl;
+        private usuariosFiltrados: iUsuario[] = [];
+
+        private _ventanaUsuario: ventanaControl.ventanaControl;
+        private _ventanaFormulario: ventanaControl.ventanaControl;
+        private _ventanaConfirmacion: ventanaControl.ventanaControl;
         private _conten: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>;
+
+        trHead;
+        elementoAntes: d3.Selection<SVGSVGElement, unknown, HTMLElement, any>;
+
 
         constructor(empresasRef: empresas.C_empresas) {
             this.empresas = empresasRef;
-            this.pantPrincipal();
-            this.crearVentanaModalUsuario();
+
+            this.pantallaUsuario();
+            this.formularioUsuario();
+            this.confirmacionUsuario();
+
+            this.contenidoFormulario();
+
             this.crearControles();
             this.crearTabla();
             this.cargar();
         }
 
         //Creacion de la pantalla principal y modal
-        public pantPrincipal() {
-            this._ventana = new ventanaControl.ventanaControl({
+        public pantallaUsuario() {
+            this._ventanaUsuario = new ventanaControl.ventanaControl({
                 id: "ventanaUsuarios",
                 ancho: 900,
                 alto: 400,
@@ -39,11 +51,11 @@ namespace usuarios {
                     console.log("La ventana de usuario fue cerrada");
                 },
             });
-            this._conten = this._ventana._contenedor;
-        };
+            this._conten = this._ventanaUsuario._contenedor;
+        }
 
-        private crearVentanaModalUsuario(): void {
-            this._ventanaModal = new ventanaControl.ventanaControl({
+        private formularioUsuario(): void {
+            this._ventanaFormulario = new ventanaControl.ventanaControl({
                 id: "modal-usuario",
                 ancho: 400,
                 alto: 350,
@@ -52,45 +64,55 @@ namespace usuarios {
                 modal: true,
                 onClose: () => console.log("Modal usuario cerrado"),
             });
-        };
+        }
+
+        private confirmacionUsuario(): void {
+            this._ventanaConfirmacion = new ventanaControl.ventanaControl({
+                id: "condirmacion-usuario",
+                ancho: 400,
+                alto: 350,
+                colorFondo: "#e39883ff",
+                titulo: "Usuario",
+                modal: true,
+                onClose: () => console.log("confirmacion usuario cerrado"),
+            });
+        }
 
         //Contenido del modal de usuarios
-        private crearContenidoModalUsuario(): void {
-            this._ventanaModal.limpiarContenido();
-            const modal = this._ventanaModal._contenido;
+        private contenidoFormulario(): void {
+            const formulario = this._ventanaFormulario._contenido;
 
-            modal.append("h3").attr("id", "titulo-modal-user");
+            formulario.append("h3").attr("id", "titulo-modal-user");
 
-            modal.append("p").text("Nombre");
-            modal.append("input").attr("id", "nombre-user");
+            formulario.append("p").text("Nombre");
+            formulario.append("input").attr("id", "nombre-user");
 
-            modal.append("p").text("Apellido paterno");
-            modal.append("input").attr("id", "apellidoP-user");
+            formulario.append("p").text("Apellido paterno");
+            formulario.append("input").attr("id", "apellidoP-user");
 
-            modal.append("p").text("Apellido materno");
-            modal.append("input").attr("id", "apellidoM-user");
+            formulario.append("p").text("Apellido materno");
+            formulario.append("input").attr("id", "apellidoM-user");
 
-            modal.append("p").text("Usuario");
-            modal.append("input").attr("id", "usuario-user");
+            formulario.append("p").text("Usuario");
+            formulario.append("input").attr("id", "usuario-user");
 
-            modal.append("p").text("Correo");
-            modal.append("input").attr("id", "correo-user");
+            formulario.append("p").text("Correo");
+            formulario.append("input").attr("id", "correo-user");
 
-            modal.append("p").text("Teléfono");
-            modal.append("input").attr("id", "telefono-user");
+            formulario.append("p").text("Teléfono");
+            formulario.append("input").attr("id", "telefono-user");
 
-            modal.append("p").text("Empresa");
-            modal.append("select").attr("id", "id_empresa-user");
+            formulario.append("p").text("Empresa");
+            formulario.append("select").attr("id", "id_empresa-user");
 
             this.llenarSelectEmpresasModal("id_empresa-user");
-            modal.append("br");
-            modal.append("br");
+            formulario.append("br");
+            formulario.append("br");
 
-            modal.append("button")
+            formulario.append("button")
                 .text("Guardar")
                 .attr("id", "btn-guardar-user")
                 .style("margin-right", "10px");
-            this._ventanaModal.mostrar();
         }
 
         public llenarSelectEmpresasModal(idSelect: string): void {
@@ -115,11 +137,10 @@ namespace usuarios {
         }
 
         //Mostrar modal de agregar, editar o eliminar y hacer lo correspondiente
-        private abrirModalUsuario(esAgregar: boolean, datosExistentesU?: I_Usuarios): void {
-            this.crearContenidoModalUsuario();
-
+        private abrirFormulario(esAgregar: boolean, datosExistentesU?: iUsuario): void {
             d3.select("#titulo-modal-user").text(esAgregar ? "Agregar usuario" : "Editar usuario");
 
+            // Llenar valores
             if (!esAgregar && datosExistentesU) {
                 (document.getElementById("nombre-user") as HTMLInputElement).value = datosExistentesU.nombre;
                 (document.getElementById("apellidoP-user") as HTMLInputElement).value = datosExistentesU.apellidoPaterno;
@@ -128,14 +149,25 @@ namespace usuarios {
                 (document.getElementById("correo-user") as HTMLInputElement).value = datosExistentesU.correo;
                 (document.getElementById("telefono-user") as HTMLInputElement).value = datosExistentesU.telefono.toString();
                 (document.getElementById("id_empresa-user") as HTMLSelectElement).value = datosExistentesU.id_empresa.toString();
+            } else {
+                (document.getElementById("nombre-user") as HTMLInputElement).value = "";
+                (document.getElementById("apellidoP-user") as HTMLInputElement).value = "";
+                (document.getElementById("apellidoM-user") as HTMLInputElement).value = "";
+                (document.getElementById("usuario-user") as HTMLInputElement).value = "";
+                (document.getElementById("correo-user") as HTMLInputElement).value = "";
+                (document.getElementById("telefono-user") as HTMLInputElement).value = "";
+                (document.getElementById("id_empresa-user") as HTMLSelectElement).value = "0";
             }
+
+            // Configurar botón
             document.getElementById("btn-guardar-user")!.onclick = () => {
                 this.guardarUsuario(esAgregar, datosExistentesU);
             }
-        };
+            this._ventanaFormulario.mostrar();
+        }
 
-        private async guardarUsuario(esAgregar: boolean, datosExistentesU?: I_Usuarios) {
-            const userNuevo: Partial<I_Usuarios> = {
+        private async guardarUsuario(esAgregar: boolean, datosExistentesU?: iUsuario) {
+            const userNuevo: Partial<iUsuario> = {
                 nombre: (document.getElementById("nombre-user") as HTMLInputElement).value,
                 apellidoPaterno: (document.getElementById("apellidoP-user") as HTMLInputElement).value,
                 apellidoMaterno: (document.getElementById("apellidoM-user") as HTMLInputElement).value,
@@ -159,7 +191,7 @@ namespace usuarios {
                     })
                 })
 
-                  if (!response.ok) {
+                if (!response.ok) {
                     alert(`No se pudo guardar el usuario: ${response.status} ${response.statusText}`);
                     throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
                 }
@@ -167,27 +199,27 @@ namespace usuarios {
 
                 const maxId = Math.max(0, ...Array.from(this.usuarios.keys()));
                 userNuevo.id = maxId + 1;
-                this.usuarios.set(userNuevo.id!, userNuevo as I_Usuarios);
-                
+                this.usuarios.set(userNuevo.id!, userNuevo as iUsuario);
+
                 alert("Usuario guardado correctamente!");
             } else if (datosExistentesU) {
-                const datos ={
-                        Id: datosExistentesU.id,
-                        Nombre: userNuevo.nombre || null,
-                        APaterno: userNuevo.apellidoPaterno|| null,
-                        AMaterno: userNuevo.apellidoPaterno|| null,
-                        Usuario: userNuevo.usuario|| null,
-                        Id_empresa: userNuevo.id_empresa|| null,
-                        Correo: userNuevo.correo|| null,
-                        Telefono: userNuevo.telefono|| null
+                const datos = {
+                    Id: datosExistentesU.id,
+                    Nombre: userNuevo.nombre || null,
+                    APaterno: userNuevo.apellidoPaterno || null,
+                    AMaterno: userNuevo.apellidoMaterno || null,
+                    Usuario: userNuevo.usuario || null,
+                    Id_empresa: userNuevo.id_empresa || null,
+                    Correo: userNuevo.correo || null,
+                    Telefono: userNuevo.telefono || null
                 }
 
-                const response = await fetch(`http://localhost:51743/Service1.svc/EditarUsuario`,{
-                      method: "PUT",
+                const response = await fetch(`http://localhost:51743/Service1.svc/EditarUsuario`, {
+                    method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(datos)
                 })
-                 console.log("datos a editar: ", JSON.stringify(datos))
+                console.log("datos a editar: ", JSON.stringify(datos))
                 const data = await response.json();
                 console.log("respuesta del backend", data)
 
@@ -195,53 +227,58 @@ namespace usuarios {
                     alert(`No se pudo actualizar la empresa: ${response.status} ${response.statusText}`);
                     throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
                 }
-                   this.usuarios.set(datosExistentesU.id, { ...datosExistentesU, ...userNuevo } as I_Usuarios);
- 
-            alert(`Usuario "${userNuevo.nombre}" editada correctamente!`);
+                this.usuarios.set(datosExistentesU.id, { ...datosExistentesU, ...userNuevo } as iUsuario);
 
-                         }
+                alert(`Usuario "${userNuevo.nombre}" editada correctamente!`);
+
+            }
 
             this.renderTabla(Array.from(this.usuarios.values()));
-            this._ventanaModal.ocultar();
-        };
+            this._ventanaFormulario.ocultar();
+        }
 
-        private mostrarModalConfirmacion(usuario: I_Usuarios): void {
-            this._ventanaModal.limpiarContenido();
-            const modal = this._ventanaModal._contenido;
+        private abrirConfirmacion(usuario: iUsuario): void {
+            const confirmacion = this._ventanaConfirmacion._contenido;
 
-            modal.append("h2").text("Confirmar eliminación");
-            modal.append("p")
-                .text(`¿Estás seguro de que deseas eliminar el usuario "${usuario.nombre}"?`)
+            let mensaje = confirmacion.select<HTMLParagraphElement>("p");
 
-                .style("margin-bottom", "20px");
+            // Si ya existe p, solo actualizamos el texto
+            if (!mensaje.empty()) {
+                mensaje.text(`¿Estás seguro de que deseas eliminar el usuario "${usuario.nombre}"?`);
+            } else {
+                confirmacion.append("h2").text("Confirmar eliminación");
+                confirmacion.append("p")
+                    .text(`¿Estás seguro de que deseas eliminar el usuario "${usuario.nombre}"?`)
+                    .style("margin-bottom", "20px");
 
-            const botones = modal.append("div").style("display", "flex").style("gap", "10px");
+                const botones = confirmacion.append("div").style("display", "flex").style("gap", "10px");
 
-            botones.append("button")
-                .text("Sí, eliminar")
-                .on("click", async () => {
+                botones.append("button")
+                    .text("Sí, eliminar")
+                    .on("click", async () => {
+                        try {
+                            const response = await fetch(`http://localhost:51743/Service1.svc/BorrarUsuario/${usuario.id}`, {
+                                method: "DELETE"
+                            });
 
-                    try {
-                        const response = await fetch(`http://localhost:51743/Service1.svc/BorrarUsuario/${usuario.id}`, {
-                            method: "DELETE"
-                        });
+                            if (!response.ok) {
+                                throw new Error(`Error al borrar: ${response.status}`);
+                            }
+                            alert(`Usuario eliminado: ${usuario.nombre}`)
 
-                        if (!response.ok) {
-                            throw new Error(`Error al borrar: ${response.status}`);
+                            this.usuarios.delete(usuario.id);
+                            this.renderTabla(Array.from(this.usuarios.values()));
+                            this._ventanaConfirmacion.ocultar();
                         }
-                        alert(`Usuario eliminado: ${usuario.nombre}`)
+                        catch (error) {
+                            alert(`El usuario: ${usuario.nombre} no pudo ser eliminada`)
+                            console.log("Error eliminando usuario: ", error)
+                        }
+                    });
+            }
+            this._ventanaConfirmacion.mostrar();
+        }
 
-                        this.usuarios.delete(usuario.id);
-                        this.renderTabla(Array.from(this.usuarios.values()));
-                        this._ventanaModal.ocultar();
-                    }
-                    catch (error) {
-                        alert(`El usuario: ${usuario.nombre} no pudo ser eliminada`)
-                        console.log("Error eliminando usuario: ", error)
-                    }
-                });
-            this._ventanaModal.mostrar();
-        };
         //Controles de busqueda por nombre y empresa, boton de agregar nuevo usuario
         private crearControles(): void {
             const contenedorInput = this._conten
@@ -272,8 +309,8 @@ namespace usuarios {
                 .attr("height", 30)
                 .style("cursor", "pointer")
                 .style("margin-left", "auto")
-                .on("click", () => this.abrirModalUsuario(true));
-        };
+                .on("click", () => this.abrirFormulario(true));
+        }
 
         public llenarSelectEmpresas(): void {
             const select = d3.select("select#select-empresa");
@@ -297,14 +334,15 @@ namespace usuarios {
         }
 
         private filtrar(nombre: string, idEmpresa: number) {
-            const filtrados = Array.from(this.usuarios.values())
+            this.usuariosFiltrados = Array.from(this.usuarios.values())
                 .filter(u => {
                     const coincideNombre = !nombre || u.nombre.toLowerCase().includes(nombre.toLowerCase());
                     const coincideEmpresa = !idEmpresa || u.id_empresa === idEmpresa;
                     return coincideNombre && coincideEmpresa;
                 });
-            this.renderTabla(filtrados);
+            this.renderTabla(this.usuariosFiltrados);
         }
+
 
         //crear tabla base 
         private crearTabla(): void {
@@ -314,105 +352,93 @@ namespace usuarios {
                 .style("border-collapse", "collapse")
                 .style("margin-top", "20px");
 
-            let columnaActiva: keyof I_Usuarios | null = null;
-            let direccionActiva: 'asc' | 'desc' | null = null;
-
             const thead = tabla.append("thead");
-            const trHead = thead.append("tr");
+            this.trHead = thead.append("tr");
 
-            const crearColumnaOrdenable = (titulo: string, campo: keyof I_Usuarios) => {
-                const th = trHead.append("th")
-                    .style("border", "1px solid black")
-                    .style("background-color", "#bde9c4ff")
-                    .style("padding", "4px");
-
-                const cont = th.append("div")
-                    .style("display", "flex")
-                    .style("justify-content", "space-between")
-                    .style("align-items", "center");
-
-                cont.append("span").text(titulo);
-
-                const flechas = cont.append("span")
-                    .style("display", "flex")
-                    .style("flex-direction", "column")
-                    .style("line-height", "8px");
-
-                const asc = flechas.append("span")
-                    .attr("class", `flecha-asc-${campo}`)
-                    .style("cursor", "pointer")
-                    .style("font-size", "10px")
-                    .style("color", "gray")
-                    .text("▲")
-                    .on("click", () => {
-                        const datosOrdenados = ordenar(Array.from(this.usuarios.values()), campo, true);
-                        this.renderTabla(datosOrdenados);
-                        columnaActiva = campo;
-                        direccionActiva = "asc";
-                        actualizarFlechas();
-                    });
-
-                const desc = flechas.append("span")
-                    .attr("class", `flecha-desc-${campo}`)
-                    .style("cursor", "pointer")
-                    .style("font-size", "10px")
-                    .style("color", "gray")
-                    .text("▼")
-                    .on("click", () => {
-                        const datosOrdenados = ordenar(Array.from(this.usuarios.values()), campo, false);
-                        this.renderTabla(datosOrdenados);
-                        columnaActiva = campo;
-                        direccionActiva = "desc";
-                        actualizarFlechas();
-                    });
-            };
-
-            trHead.append("th")
+            this.trHead.append("th")
                 .text("Acciones")
                 .style("border", "1px solid black")
                 .style("background-color", "#bde9c4ff")
                 .style("padding", "4px");
 
-            crearColumnaOrdenable("Nombre", "nombre");
-            crearColumnaOrdenable("Apellido paterno", "apellidoPaterno");
-            crearColumnaOrdenable("Apellido materno", "apellidoMaterno");
-            crearColumnaOrdenable("Usuario", "usuario");
-            crearColumnaOrdenable("Correo", "correo");
-            crearColumnaOrdenable("Teléfono", "telefono");
-            crearColumnaOrdenable("Empresa", "id_empresa");
+            this.crearColumnaOrdenable("Nombre", "nombre");
+            this.crearColumnaOrdenable("Apellido paterno", "apellidoPaterno");
+            this.crearColumnaOrdenable("Apellido materno", "apellidoMaterno");
+            this.crearColumnaOrdenable("Usuario", "usuario");
+            this.crearColumnaOrdenable("Correo", "correo");
+            this.crearColumnaOrdenable("Teléfono", "telefono");
+            this.crearColumnaOrdenable("Empresa", "id_empresa");
 
             tabla.append("tbody").attr("id", "tabla-usuarios-body");
+        }
 
-            const actualizarFlechas = () => {
-                const thElements = trHead.selectAll("th").nodes();
+        public crearColumnaOrdenable(titulo: string, campo: keyof iUsuario): void {
+            const th = this.trHead.append("th")
+                .style("border", "1px solid black")
+                .style("background-color", "#bde9c4ff")
+                .style("padding", "4px");
 
-                for (let i = 0; i < thElements.length; i++) {
-                    const th = d3.select(thElements[i]);
+            const cont = th.append("div")
+                .style("display", "flex")
+                .style("justify-content", "space-between")
+                .style("align-items", "center");
 
-                    const flechaAsc = th.select(`[class*="flecha-asc"]`);
-                    const flechaDesc = th.select(`[class*="flecha-desc"]`);
+            cont.append("span").text(titulo);
 
-                    if (flechaAsc.empty() || flechaDesc.empty()) continue;
-                    const esColumnaActiva = columnaActiva && flechaAsc.attr("class")?.includes(columnaActiva);
+            const flechas = cont.append("span")
+                .style("display", "flex")
+                .style("flex-direction", "column")
+                .style("line-height", "8px");
 
-                    flechaAsc.style("color", esColumnaActiva && direccionActiva === "asc" ? "black" : "gray");
-                    flechaDesc.style("color", esColumnaActiva && direccionActiva === "desc" ? "black" : "gray");
-                }
-            };
+            const asc = flechas.append("span")
+                .attr("class", `flecha-asc-${campo}`)
+                .style("cursor", "pointer")
+                .style("font-size", "10px")
+                .style("color", "gray")
+                .text("▲")
+                .on("click", (event, d) => {
+                    if (this.elementoAntes) {
+                        this.elementoAntes.style("color", "gray");
+                    }
+                    const datosOrdenados = ordenar(this.usuariosFiltrados, campo, true);
+                    this.usuariosFiltrados = datosOrdenados;
+                    this.renderTabla(datosOrdenados);
+
+                    var ele = d3.select(event.currentTarget).style("color", "black");
+                    this.elementoAntes = ele;
+                });
+
+            const desc = flechas.append("span")
+                .attr("class", `flecha-desc-${campo}`)
+                .style("cursor", "pointer")
+                .style("font-size", "10px")
+                .style("color", "gray")
+                .text("▼")
+                .on("click", (event, d) => {
+                    if (this.elementoAntes) {
+                        this.elementoAntes.style("color", "gray");
+                    }
+
+                    const datosOrdenados = ordenar(this.usuariosFiltrados, campo, false);
+                    this.usuariosFiltrados = datosOrdenados;
+                    this.renderTabla(datosOrdenados);
+                    
+                    var ele = d3.select(event.currentTarget).style("color", "black");
+                    this.elementoAntes = ele;
+                });
         }
 
         //extraer los datos y verificar que cumpla con la interfaz 
-        public async cargar(recargarJson: boolean = true) {
+        public async cargarrrrr(recargarJson: boolean = true) {
             if (recargarJson) {
                 try {
                     const response = await fetch("http://localhost:51743/Service1.svc/ObtenerUsuarios");
                     const data = await response.json();
-                    this.usuarios.clear();
 
                     for (let i = 0; i < data.length; i++) {
                         const item = data[i];
 
-                        const userNuevo: I_Usuarios = {
+                        const userNuevo: iUsuario = {
                             id: item.Id !== undefined && item.Id !== null ? Number(item.Id) : 0,
                             nombre: item.Nombre ? String(item.Nombre) : "",
                             apellidoPaterno: item.APaterno ? String(item.APaterno) : "",
@@ -430,15 +456,46 @@ namespace usuarios {
                 this.renderTabla(Array.from(this.usuarios.values()));
                 this.llenarSelectEmpresas();
             }
-        };
+        }
+
+        public async cargar(recargarJson: boolean = true) {
+            if (recargarJson) {
+                try {
+                    const response = await fetch("./datos.json");
+                    const data = await response.json();
+
+                    for (let i = 0; i < data.length; i++) {
+                        const item = data[i];
+
+                        const userNuevo: iUsuario = {
+                            id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
+                            nombre: item.nombre ? String(item.nombre) : "",
+                            apellidoPaterno: item.apellidoPaterno ? String(item.apellidoPaterno) : "",
+                            apellidoMaterno: item.apellidoMaterno ? String(item.apellidoMaterno) : "",
+                            usuario: item.usuario ? String(item.usuario) : "",
+                            id_empresa: item.id_empresa !== undefined && item.id_empresa !== null ? Number(item.id_empresa) : 0,
+                            correo: item.correo ? String(item.correo) : "",
+                            telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0
+                        }
+                        this.usuarios.set(userNuevo.id, userNuevo);
+                    }
+                } catch (error) {
+                    console.error("Error al cargar o parsear datos.json:", error);
+                }
+
+                this.usuariosFiltrados = Array.from(this.usuarios.values());
+                this.renderTabla( this.usuariosFiltrados);
+                this.llenarSelectEmpresas();
+            }
+        }
 
         //renderizar la tabla al agregar, editar y eliminar
-        public renderTabla(data: I_Usuarios[]): void {
+        public renderTabla(data: iUsuario[]): void {
             const tbody = d3.select("#tabla-usuarios-body");
 
             const columnas = ['nombre', 'apellidoPaterno', 'apellidoMaterno', 'usuario', 'correo', 'telefono', 'id_empresa'];
 
-            const filas = tbody.selectAll<HTMLTableRowElement, I_Usuarios>("tr")
+            const filas = tbody.selectAll<HTMLTableRowElement, iUsuario>("tr")
                 .data(data, d => d.id)
                 .join(
                     enter => {
@@ -460,7 +517,7 @@ namespace usuarios {
                             .on("click", (event, d) => {
                                 const usuarioActualizado = this.usuarios.get(d.id);
                                 if (usuarioActualizado) {
-                                    this.abrirModalUsuario(false, usuarioActualizado);
+                                    this.abrirFormulario(false, usuarioActualizado);
                                 }
                             });
 
@@ -469,7 +526,7 @@ namespace usuarios {
                             .attr("width", 20)
                             .attr("height", 20)
                             .style("cursor", "pointer")
-                            .on("click", (event, d) => this.mostrarModalConfirmacion(d));
+                            .on("click", (event, d) => this.abrirConfirmacion(d));
 
                         // Crear celdas de datos
                         for (let i = 0; i < columnas.length; i++) {
@@ -508,13 +565,14 @@ namespace usuarios {
         }
 
         public abrirPantallaUsuarios(): void {
-            this._ventana.mostrar();
-        };
+            this._ventanaUsuario.mostrar();
+        }
 
         public cerrarPantallaUsuarios(): void {
-            this._ventana.ocultar();
-        };
+            this._ventanaUsuario.ocultar();
+        }
     }
+
     // funcion para ordenar las columnas de manera ascendente y descendente 
     export function ordenar<T>(array: T[], propiedad: keyof T, asc: boolean = true) {
         return array.sort((a, b) => {

@@ -24,7 +24,7 @@ var app;
                 if (!this._empre)
                     this._empre = new empresas.C_empresas();
                 if (!this._user) {
-                    this._user = new usuarios.Usuarios(this._empre);
+                    this._user = new usuarios.C_Usuarios(this._empre);
                     // Registra el callback
                     // Aquí se le pasa a setOnEmpresasChange una función que llama a renderTabla y llenarSelectEmpresas
                     this._empre.setOnEmpresasChange(() => {

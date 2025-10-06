@@ -1,6 +1,6 @@
 
 namespace ventanaControl {
-    export interface IVentana {
+    export interface iVentana {
         id: string;
         ancho: number;
         alto: number;
@@ -15,9 +15,9 @@ namespace ventanaControl {
         public _contenido: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>;
         private _oscurecerCon: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>; 
 
-        private configuracion: IVentana;
+        private configuracion: iVentana;
 
-        constructor(configuracion: IVentana) {
+        constructor(configuracion: iVentana) {
             this.configuracion = configuracion;
 
             if (configuracion.modal) {
@@ -91,9 +91,7 @@ namespace ventanaControl {
             }
         }
 
-        public limpiarContenido(): void {
-            this._contenido.selectAll("*").remove();
-        }
+       
     }
 }
 
@@ -106,4 +104,4 @@ namespace ventanaControl {
 //             unknown, //Datum, tipo de los datos asociados (unknown si no se sabe)
 //             HTMLElement, //PElement, tipo del padre de ese elemento (ej. HTMLElement)
 //             any>;//PDatum, tipo de los datos del padre (any si no importa)
-//         private _ventanaModal: ventanaControl.ventanaControl;
+//         private _ventanaUsuarioModal: ventanaControl.ventanaControl;

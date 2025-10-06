@@ -3,7 +3,7 @@ var usuarios;
     class VistaUsuarios {
         constructor() {
             this.empresas = [];
-            this._ventana = new ventanaControl.ventanaControl({
+            this._ventanaUsuario = new ventanaControl.ventanaControl({
                 id: "ventanaUsuarios",
                 ancho: 1000,
                 alto: 400,
@@ -13,7 +13,7 @@ var usuarios;
                     console.log("La ventana de usuario fue cerrada");
                 }
             });
-            this._conten = this._ventana._contenedor;
+            this._conten = this._ventanaUsuario._contenedor;
             this.crearControles();
             this.crearTabla();
             this.crearModal();
@@ -205,7 +205,7 @@ var usuarios;
             }, exit => exit.remove());
         }
         crearModal() {
-            this._ventanaModal = new ventanaControl.ventanaControl({
+            this._ventanaUsuarioModal = new ventanaControl.ventanaControl({
                 id: "modal-usuario",
                 ancho: 400,
                 alto: 350,
@@ -216,7 +216,7 @@ var usuarios;
             });
         }
         crearModalConfirmacion() {
-            this._ventanaConfirmacion = new ventanaControl.ventanaControl({
+            this._ventanaUsuarioConfirmacion = new ventanaControl.ventanaControl({
                 id: "modal-confirmacion-usuario",
                 ancho: 300,
                 alto: 150,
@@ -228,8 +228,8 @@ var usuarios;
         }
         mostrarModal(datos, guardarCb) {
             var _a;
-            const modal = this._ventanaModal._contenido;
-            this._ventanaModal.limpiarContenido();
+            const modal = this._ventanaUsuarioModal._contenido;
+            this._ventanaUsuarioModal.limpiarContenido();
             modal.append("h3").text(datos ? "Editar" : "Agregar");
             // Campos del usuario
             const campos = ["nombre", "apellidoPaterno", "apellidoMaterno", "usuario", "correo", "telefono", "id_empresa"];
@@ -284,31 +284,31 @@ var usuarios;
                 }
                 console.log("Datos editados por el usuario:", nuevoUsuario);
                 guardarCb === null || guardarCb === void 0 ? void 0 : guardarCb(nuevoUsuario);
-                this._ventanaModal.ocultar();
+                this._ventanaUsuarioModal.ocultar();
             });
-            this._ventanaModal.mostrar();
+            this._ventanaUsuarioModal.mostrar();
         }
         mostrarConfirmacion(mensaje, confirmarCb) {
-            const modal = this._ventanaConfirmacion._contenido;
-            this._ventanaConfirmacion.limpiarContenido();
+            const modal = this._ventanaUsuarioConfirmacion._contenido;
+            this._ventanaUsuarioConfirmacion.limpiarContenido();
             modal.append("p").text(mensaje);
             const botones = modal.append("div").style("margin-top", "10px").style("text-align", "right");
             botones.append("button")
                 .text("Cancelar")
                 .style("margin-right", "5px")
-                .on("click", () => this._ventanaConfirmacion.ocultar());
+                .on("click", () => this._ventanaUsuarioConfirmacion.ocultar());
             botones.append("button")
                 .text("Eliminar")
                 .style("background-color", "#dc3545")
                 .style("color", "white")
                 .on("click", () => {
                 confirmarCb();
-                this._ventanaConfirmacion.ocultar();
+                this._ventanaUsuarioConfirmacion.ocultar();
             });
-            this._ventanaConfirmacion.mostrar();
+            this._ventanaUsuarioConfirmacion.mostrar();
         }
-        mostrar() { this._ventana.mostrar(); }
-        ocultar() { this._ventana.ocultar(); }
+        mostrar() { this._ventanaUsuario.mostrar(); }
+        ocultar() { this._ventanaUsuario.ocultar(); }
     }
     usuarios_1.VistaUsuarios = VistaUsuarios;
 })(usuarios || (usuarios = {}));

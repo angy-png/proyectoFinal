@@ -4,7 +4,7 @@ var vistas;
         constructor(config) {
             this.columnas = config.columnas;
             this.camposFormulario = config.camposFormulario;
-            this._ventana = new ventanaControl.ventanaControl({
+            this._ventanaUsuario = new ventanaControl.ventanaControl({
                 id: config.idVentana,
                 ancho: 900,
                 alto: 400,
@@ -12,7 +12,7 @@ var vistas;
                 titulo: config.titulo,
                 onClose() { console.log(`Ventana ${config.titulo} cerrada`); }
             });
-            this._conten = this._ventana._contenedor;
+            this._conten = this._ventanaUsuario._contenedor;
             this.crearTabla();
             this.crearModal();
             this.crearModalConfirmacion();
@@ -31,10 +31,10 @@ var vistas;
                 .style("background-color", "#bde9c4")
                 .style("padding", "4px")
                 .text(d => d.titulo);
-            tabla.append("tbody").attr("id", `tbody-${this._ventana.id}`);
+            tabla.append("tbody").attr("id", `tbody-${this._ventanaUsuario.id}`);
         }
         renderTabla(data) {
-            const tbody = d3.select(`#tbody-${this._ventana.id}`);
+            const tbody = d3.select(`#tbody-${this._ventanaUsuario.id}`);
             const filas = tbody.selectAll("tr")
                 .data(data, (d) => d.id)
                 .join(enter => {
@@ -90,8 +90,8 @@ var vistas;
             }, exit => exit.remove());
         }
         mostrarModal(datos, guardarCb) {
-            const modal = this._ventanaModal._contenido;
-            this._ventanaModal.limpiarContenido();
+            const modal = this._ventanaUsuarioModal._contenido;
+            this._ventanaUsuarioModal.limpiarContenido();
             modal.append("h3").text(datos ? "Editar" : "Agregar");
             // Prefijo único para los ids de inputs
             const modalIdPrefix = "modal-campo-" + (datos && datos.id ? datos.id : "nuevo");
@@ -152,30 +152,30 @@ var vistas;
                     nuevo[campo] = valor;
                 });
                 guardarCb === null || guardarCb === void 0 ? void 0 : guardarCb(nuevo);
-                this._ventanaModal.ocultar();
+                this._ventanaUsuarioModal.ocultar();
             });
-            this._ventanaModal.mostrar();
+            this._ventanaUsuarioModal.mostrar();
         }
         mostrarConfirmacion(mensaje, confirmarCb) {
-            const modal = this._ventanaConfirmacion._contenido;
-            this._ventanaConfirmacion.limpiarContenido();
+            const modal = this._ventanaUsuarioConfirmacion._contenido;
+            this._ventanaUsuarioConfirmacion.limpiarContenido();
             modal.append("p").text(mensaje);
             modal.append("button")
                 .text("Cancelar")
-                .on("click", () => this._ventanaConfirmacion.ocultar());
+                .on("click", () => this._ventanaUsuarioConfirmacion.ocultar());
             modal.append("button")
                 .text("Eliminar")
                 .style("background-color", "#dc3545")
                 .style("color", "white")
                 .on("click", () => {
                 confirmarCb();
-                this._ventanaConfirmacion.ocultar();
+                this._ventanaUsuarioConfirmacion.ocultar();
             });
-            this._ventanaConfirmacion.mostrar();
+            this._ventanaUsuarioConfirmacion.mostrar();
         }
         crearModal() {
-            this._ventanaModal = new ventanaControl.ventanaControl({
-                id: `modal-${this._ventana.id}`,
+            this._ventanaUsuarioModal = new ventanaControl.ventanaControl({
+                id: `modal-${this._ventanaUsuario.id}`,
                 ancho: 400,
                 alto: 350,
                 colorFondo: "#a5c9f1ff",
@@ -185,8 +185,8 @@ var vistas;
             });
         }
         crearModalConfirmacion() {
-            this._ventanaConfirmacion = new ventanaControl.ventanaControl({
-                id: `confirm-${this._ventana.id}`,
+            this._ventanaUsuarioConfirmacion = new ventanaControl.ventanaControl({
+                id: `confirm-${this._ventanaUsuario.id}`,
                 ancho: 300,
                 alto: 150,
                 colorFondo: "#f8d7da",
@@ -195,8 +195,8 @@ var vistas;
                 onClose: () => console.log("Confirmación cerrada"),
             });
         }
-        mostrar() { this._ventana.mostrar(); }
-        ocultar() { this._ventana.ocultar(); }
+        mostrar() { this._ventanaUsuario.mostrar(); }
+        ocultar() { this._ventanaUsuario.ocultar(); }
     }
     vistas.VistaBase = VistaBase;
 })(vistas || (vistas = {}));

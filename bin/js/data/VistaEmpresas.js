@@ -5,7 +5,7 @@ var empresas;
             // Formato de fechas 
             this.formatFecha = d3.timeFormat("%d/%m/%Y, %I:%M:%S %p");
             this.formatInputFecha = d3.timeFormat("%Y-%m-%dT%H:%M");
-            this._ventana = new ventanaControl.ventanaControl({
+            this._ventanaUsuario = new ventanaControl.ventanaControl({
                 id: "ventanaEmpresas",
                 ancho: 900,
                 alto: 400,
@@ -15,7 +15,7 @@ var empresas;
                     console.log("Ventana empresas cerrada");
                 }
             });
-            this._conten = this._ventana._contenedor;
+            this._conten = this._ventanaUsuario._contenedor;
             this.crearControles();
             this.crearTabla();
             this.crearModal();
@@ -192,7 +192,7 @@ var empresas;
             };
         }
         crearModal() {
-            this._ventanaModal = new ventanaControl.ventanaControl({
+            this._ventanaUsuarioModal = new ventanaControl.ventanaControl({
                 id: "modal-empresa",
                 ancho: 400,
                 alto: 350,
@@ -203,7 +203,7 @@ var empresas;
             });
         }
         crearModalConfirmacion() {
-            this._ventanaConfirmacion = new ventanaControl.ventanaControl({
+            this._ventanaUsuarioConfirmacion = new ventanaControl.ventanaControl({
                 id: "modal-confirmacion-empresa",
                 ancho: 300,
                 alto: 150,
@@ -214,8 +214,8 @@ var empresas;
             });
         }
         mostrarModal(datos, guardarCb) {
-            const modal = this._ventanaModal._contenido;
-            this._ventanaModal.limpiarContenido();
+            const modal = this._ventanaUsuarioModal._contenido;
+            this._ventanaUsuarioModal.limpiarContenido();
             const modalIdPrefix = `modal-${Date.now()}`;
             modal.append("h3").text(datos ? "Editar Empresa" : "Agregar Empresa");
             const campos = ["nombre", "rfc", "telefono", "activo", "fechaRegistro"];
@@ -262,29 +262,29 @@ var empresas;
                     nuevaEmpresa[campo] = valor;
                 }
                 guardarCb === null || guardarCb === void 0 ? void 0 : guardarCb(nuevaEmpresa);
-                this._ventanaModal.ocultar();
+                this._ventanaUsuarioModal.ocultar();
             });
-            this._ventanaModal.mostrar();
+            this._ventanaUsuarioModal.mostrar();
         }
         mostrarConfirmacion(mensaje, confirmarCb) {
-            const modal = this._ventanaConfirmacion._contenido;
-            this._ventanaConfirmacion.limpiarContenido();
+            const modal = this._ventanaUsuarioConfirmacion._contenido;
+            this._ventanaUsuarioConfirmacion.limpiarContenido();
             modal.append("p").text(mensaje);
             modal.append("button")
                 .text("Cancelar")
-                .on("click", () => this._ventanaConfirmacion.ocultar());
+                .on("click", () => this._ventanaUsuarioConfirmacion.ocultar());
             modal.append("button")
                 .text("Eliminar")
                 .style("background-color", "#dc3545")
                 .style("color", "white")
                 .on("click", () => {
                 confirmarCb();
-                this._ventanaConfirmacion.ocultar();
+                this._ventanaUsuarioConfirmacion.ocultar();
             });
-            this._ventanaConfirmacion.mostrar();
+            this._ventanaUsuarioConfirmacion.mostrar();
         }
-        mostrar() { this._ventana.mostrar(); }
-        ocultar() { this._ventana.ocultar(); }
+        mostrar() { this._ventanaUsuario.mostrar(); }
+        ocultar() { this._ventanaUsuario.ocultar(); }
     }
     empresas.VistaEmpresas = VistaEmpresas;
 })(empresas || (empresas = {}));

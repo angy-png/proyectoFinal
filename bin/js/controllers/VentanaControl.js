@@ -67,9 +67,6 @@ var ventanaControl;
                 this._oscurecerCon.style("display", "none");
             }
         }
-        limpiarContenido() {
-            this._contenido.selectAll("*").remove();
-        }
     }
     ventanaControl_1.ventanaControl = ventanaControl;
 })(ventanaControl || (ventanaControl = {}));
@@ -78,5 +75,5 @@ var ventanaControl;
 //             unknown, //Datum, tipo de los datos asociados (unknown si no se sabe)
 //             HTMLElement, //PElement, tipo del padre de ese elemento (ej. HTMLElement)
 //             any>;//PDatum, tipo de los datos del padre (any si no importa)
-//         private _ventanaModal: ventanaControl.ventanaControl;
+//         private _ventanaUsuarioModal: ventanaControl.ventanaControl;
 //# sourceMappingURL=VentanaControl.js.map
