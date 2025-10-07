@@ -1,6 +1,5 @@
 
 namespace empresas {
-
     export interface iEmpresa {
         id: number,
         nombre: string,
@@ -12,7 +11,6 @@ namespace empresas {
 
     export class C_empresas {
         public empresas: Map<number, iEmpresa> = new Map();
-
         private empresasFiltrados: iEmpresa[] = [];
 
         private _ventanaEmpresa: ventanaControl.ventanaControl;
@@ -20,8 +18,8 @@ namespace empresas {
         private _ventanaConfirmacion: ventanaControl.ventanaControl;
         private _conten: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>;
 
-        trHead;
-        elementoAntes: d3.Selection<SVGSVGElement, unknown, HTMLElement, any>;
+        private trHead: d3.Selection<HTMLTableRowElement, unknown, HTMLElement, any>;
+        private elementoAntes: d3.Selection<SVGSVGElement, unknown, HTMLElement, any>;
 
         private formatFecha = d3.timeFormat("%d/%m/%Y, %I:%M:%S %p");
         private formatInputFecha = d3.timeFormat("%Y-%m-%dT%H:%M");
@@ -58,7 +56,7 @@ namespace empresas {
             console.log("Empresas cargadas")
             console.log(this.empresas);
             return this.empresas;
-        };
+        }
 
         //Pantallas principales
         public pantallaEmpresa() {
@@ -71,7 +69,7 @@ namespace empresas {
                 },
             });
             this._conten = this._ventanaEmpresa._contenedor;
-        };
+        }
 
         private formularioEmpresa(): void {
             this._ventanaFormulario = new ventanaControl.ventanaControl({
@@ -85,13 +83,13 @@ namespace empresas {
                     console.log("Modal empresa cerrado")
                 }
             });
-        };
+        }
 
         private confirmacionEmpresa(): void {
             this._ventanaConfirmacion = new ventanaControl.ventanaControl({
                 id: "condirmacion-empresa",
                 ancho: 400,
-                alto: 350,
+                alto: 200,
                 colorFondo: "#e39883ff",
                 titulo: "Empresa",
                 modal: true,
@@ -126,7 +124,7 @@ namespace empresas {
                 .text("Guardar")
                 .attr("id", "btn-guardar-empre")
                 .style("margin-right", "10px");
-        };
+        }
 
         //Mostrar modal de agregar, editar o eliminar y hacer lo correspondiente
         private abrirFormulario(esAgregar: boolean, datosExistentes?: iEmpresa): void {
@@ -150,7 +148,7 @@ namespace empresas {
                 this.guardarEmpresa(esAgregar, datosExistentes);
             };
             this._ventanaFormulario.mostrar();
-        };
+        }
 
         private async guardarEmpresa(esAgregar: boolean, datosExistentes?: iEmpresa) {
             const nuevaEmpresa: Partial<iEmpresa> = {
@@ -174,21 +172,14 @@ namespace empresas {
                     })
 
                 })
-                // Leer la respuesta como JSON
-                const data = await response.json();
-                console.log("datos de data:", data);
 
                 if (!response.ok) {
                     alert(`No se pudo guardar la empresa: ${response.status} ${response.statusText}`);
                     throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
                 }
-
                 const maxId = Math.max(0, ...Array.from(this.empresas.keys()));
                 nuevaEmpresa.id = maxId + 1;
                 this.empresas.set(nuevaEmpresa.id!, nuevaEmpresa as iEmpresa);
-
-
-                // Notificar al usuario
                 alert("¡Empresa guardada correctamente!");
             } else if (datosExistentes) {
                 const datos = {
@@ -199,8 +190,6 @@ namespace empresas {
                     Activo: nuevaEmpresa.activo,
                     FechaRegistro: nuevaEmpresa.fechaRegistro || null
                 }
-
-
                 const response = await fetch(`http://localhost:51743/Service1.svc/EditarEmpresa`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
@@ -222,19 +211,17 @@ namespace empresas {
             this.renderTabla(Array.from(this.empresas.values()));
             this._ventanaFormulario.ocultar();
             this.notificarCambio();
-
-        };
+        }
 
         private abrirConfirmacion(empresa: iEmpresa): void {
             const confirmacion = this._ventanaConfirmacion._contenido;
-
             let mensaje = confirmacion.select<HTMLParagraphElement>("p");
 
             // Si ya existe p, solo actualizamos el texto
-            if (!mensaje.empty()) {
+            if (!mensaje.empty() ) {
                 mensaje.text(`¿Estás seguro de que deseas eliminar la empresa "${empresa.nombre}"?`);
             } else {
-                confirmacion.append("h2").text("Confirmar eliminación");
+                confirmacion.append("h3").text("Confirmar eliminación");
                 confirmacion.append("p")
                     .text(`¿Estás seguro de que deseas eliminar la empresa "${empresa.nombre}"?`)
                     .style("margin-bottom", "20px");
@@ -252,12 +239,11 @@ namespace empresas {
                             if (!response.ok) {
                                 throw new Error(`Error al borrar: ${response.status}`);
                             }
-                            alert(`Empresa eliminada:  ${empresa.nombre}`)
-
                             this.empresas.delete(empresa.id);
                             this.renderTabla(Array.from(this.empresas.values()));
                             this._ventanaConfirmacion.ocultar();
                             this.notificarCambio();
+                             alert(`Empresa eliminada:  ${empresa.nombre}`)
 
                         } catch (error) {
                             alert(`La empresa: ${empresa.nombre} no pudo ser eliminada`)
@@ -267,7 +253,7 @@ namespace empresas {
                     });
             }
             this._ventanaConfirmacion.mostrar();
-        };
+        }
 
         //Controles de busqueda por nombre y boton de agregar nueva empresa
         private crearControles(): void {
@@ -295,7 +281,7 @@ namespace empresas {
                 .style("cursor", "pointer")
                 .style("margin-left", "auto")
                 .on("click", () => this.abrirFormulario(true));
-        };
+        }
 
         private filtrar(nombre: string) {
             this.empresasFiltrados = Array.from(this.empresas.values()) //map a array 
@@ -305,7 +291,7 @@ namespace empresas {
                     return coincideNombre;
                 });
             this.renderTabla(this.empresasFiltrados);
-        };
+        }
 
         //Crear la tabla base 
         private crearTabla(): void {
@@ -332,8 +318,7 @@ namespace empresas {
 
             //Cuerpo de tabla
             tabla.append("tbody").attr("id", "tabla-empresas-body");
-        };
-
+        }
 
         private crearColumnaOrdenable(titulo: string, campo: keyof iEmpresa): void {
             const th = this.trHead.append("th")
@@ -369,7 +354,6 @@ namespace empresas {
 
                     var ele = d3.select(event.currentTarget).style("color", "black");
                     this.elementoAntes = ele;
-
                 });
 
             flechas.append("span")
@@ -389,10 +373,10 @@ namespace empresas {
                     var ele = d3.select(event.currentTarget).style("color", "black");
                     this.elementoAntes = ele;
                 });
-        };
+        }
 
         //extraer los datos y verificar que cumpla con la interfaz 
-        public async cargarrrrr(recargarJson: boolean = true) {
+        public async cargar(recargarJson: boolean = true) {
             if (recargarJson) {
                 try {
                     const response = await fetch("http://localhost:51743/Service1.svc/ObtenerEmpresas");
@@ -415,57 +399,24 @@ namespace empresas {
                     }
                 } catch (error) {
                     console.error("Error al cargar o parsear empresas.json:", error);
-                }
-                this.renderTabla(Array.from(this.empresas.values()));
-                console.log(Array.from(this.empresas.values()))
-            }
-        };
-
-        //extraer los datos y verificar que cumpla con la interfaz 
-        public async cargar(recargarJson: boolean = true) {
-            if (recargarJson) {
-                try {
-                    const response = await fetch("./empresas.json");
-                    const data = await response.json();
-                  
-
-                    for (let i = 0; i < data.length; i++) {
-                        const item = data[i];
-
-                        const empreNueva: iEmpresa = {
-                            id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
-                            nombre: item.nombre ? String(item.nombre) : "",
-                            rfc: item.rfc ? String(item.rfc) : "",
-                            telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0,
-                            activo: item.activo !== undefined && item.activo !== null ? item.activo == true || item.activo === "true" : false,
-                            fechaRegistro: item.fechaRegistro ? new Date(item.fechaRegistro) : new Date()
-                        }
-                        this.empresas.set(empreNueva.id, empreNueva);
-                        console.log("nueva empresa" + empreNueva.fechaRegistro)
-                    }
-                } catch (error) {
-                    console.error("Error al cargar o parsear empresas.json:", error);
+                    alert("``Error al obtener datos de las empresas``")
                 }
                  this.empresasFiltrados = Array.from(this.empresas.values());
-                this.renderTabla(this.empresasFiltrados);
+                this.renderTabla( this.empresasFiltrados);
+ 
             }
-        };
+        }
 
         //renderizar la tabla al agregar, editar y eliminar
         private renderTabla(data: iEmpresa[]): void {
             const tbody = d3.select("#tabla-empresas-body");
-
             const columnas = ["nombre", "rfc", "telefono", "activo", "fechaRegistro"];
-
             const filas = tbody.selectAll<HTMLTableElement, iEmpresa>("tr")
                 .data(data, d => d.id)
-
                 .join(
-
                     enter => {
                         const tr = enter.append("tr");
                         console.log("Datos a renderizar en tabla:", data);
-
 
                         const acciones = tr.append("td")
                             .classed("acciones", true)
@@ -484,7 +435,6 @@ namespace empresas {
                             .on("click", (event, d) => {
                                 const usuarioActualizado = this.empresas.get(d.id);
                                 if (usuarioActualizado) this.abrirFormulario(false, usuarioActualizado);
-
                             })
 
                         acciones.append("img")
@@ -493,7 +443,6 @@ namespace empresas {
                             .attr("height", 20)
                             .style("cursor", "pointer")
                             .on("click", (event, d) => this.abrirConfirmacion(d));
-
 
                         for (let i = 0; i < columnas.length; i++) {
                             const clave = columnas[i];
@@ -526,20 +475,19 @@ namespace empresas {
                                     }
                                     return valor instanceof Date ? this.formatFecha(valor) : String(valor);
                                 });
-
                         };
                         return update;
                     },
                     exit => exit.remove()
                 );
-        };
+        }
 
         public abrirPantallaEmpresas(): void {
             this._ventanaEmpresa.mostrar();
-        };
+        }
 
         public cerrarPantallaEmpresas(): void {
             this._ventanaEmpresa.ocultar();
-        };
+        }
     }
 }

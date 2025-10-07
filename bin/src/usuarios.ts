@@ -12,18 +12,17 @@ namespace usuarios {
 
     export class C_Usuarios {
         private empresas: empresas.C_empresas; // referencia a C_empresas
+        
         public usuarios: Map<number, iUsuario> = new Map();
-
-        private usuariosFiltrados: iUsuario[] = [];
+        public usuariosFiltrados: iUsuario[] = [];
 
         private _ventanaUsuario: ventanaControl.ventanaControl;
         private _ventanaFormulario: ventanaControl.ventanaControl;
         private _ventanaConfirmacion: ventanaControl.ventanaControl;
         private _conten: d3.Selection<HTMLDivElement, unknown, HTMLElement, any>;
 
-        trHead;
-        elementoAntes: d3.Selection<SVGSVGElement, unknown, HTMLElement, any>;
-
+        private trHead: d3.Selection<HTMLTableRowElement, unknown, HTMLElement, any>;
+        private elementoAntes: d3.Selection<SVGSVGElement, unknown, HTMLElement, any>;      
 
         constructor(empresasRef: empresas.C_empresas) {
             this.empresas = empresasRef;
@@ -70,7 +69,7 @@ namespace usuarios {
             this._ventanaConfirmacion = new ventanaControl.ventanaControl({
                 id: "condirmacion-usuario",
                 ancho: 400,
-                alto: 350,
+                alto: 200,
                 colorFondo: "#e39883ff",
                 titulo: "Usuario",
                 modal: true,
@@ -82,36 +81,36 @@ namespace usuarios {
         private contenidoFormulario(): void {
             const formulario = this._ventanaFormulario._contenido;
 
-            formulario.append("h3").attr("id", "titulo-modal-user");
+            formulario.append("h3").attr("id", "titulo-form");
 
             formulario.append("p").text("Nombre");
-            formulario.append("input").attr("id", "nombre-user");
+            formulario.append("input").attr("id", "nombre-usuario");
 
             formulario.append("p").text("Apellido paterno");
-            formulario.append("input").attr("id", "apellidoP-user");
+            formulario.append("input").attr("id", "apellidoP-usuario");
 
             formulario.append("p").text("Apellido materno");
-            formulario.append("input").attr("id", "apellidoM-user");
+            formulario.append("input").attr("id", "apellidoM-usuario");
 
             formulario.append("p").text("Usuario");
-            formulario.append("input").attr("id", "usuario-user");
+            formulario.append("input").attr("id", "usuario-usuario");
 
             formulario.append("p").text("Correo");
-            formulario.append("input").attr("id", "correo-user");
+            formulario.append("input").attr("id", "correo-usuario");
 
             formulario.append("p").text("Teléfono");
-            formulario.append("input").attr("id", "telefono-user");
+            formulario.append("input").attr("id", "telefono-usuario");
 
             formulario.append("p").text("Empresa");
-            formulario.append("select").attr("id", "id_empresa-user");
+            formulario.append("select").attr("id", "id_empresa-usuario");
 
-            this.llenarSelectEmpresasModal("id_empresa-user");
+            this.llenarSelectEmpresasModal("id_empresa-usuario");
             formulario.append("br");
             formulario.append("br");
 
             formulario.append("button")
                 .text("Guardar")
-                .attr("id", "btn-guardar-user")
+                .attr("id", "btn-guardar-usuario")
                 .style("margin-right", "10px");
         }
 
@@ -120,6 +119,7 @@ namespace usuarios {
             console.log(select)
 
             const empresasArray = Array.from(this.empresas.getEmpresas().values());
+            console.log("empresa", empresasArray)
 
             select.selectAll("option").remove();
             select.append("option")
@@ -138,29 +138,27 @@ namespace usuarios {
 
         //Mostrar modal de agregar, editar o eliminar y hacer lo correspondiente
         private abrirFormulario(esAgregar: boolean, datosExistentesU?: iUsuario): void {
-            d3.select("#titulo-modal-user").text(esAgregar ? "Agregar usuario" : "Editar usuario");
+            d3.select("#titulo-form").text(esAgregar ? "Agregar usuario" : "Editar usuario");
 
             // Llenar valores
             if (!esAgregar && datosExistentesU) {
-                (document.getElementById("nombre-user") as HTMLInputElement).value = datosExistentesU.nombre;
-                (document.getElementById("apellidoP-user") as HTMLInputElement).value = datosExistentesU.apellidoPaterno;
-                (document.getElementById("apellidoM-user") as HTMLInputElement).value = datosExistentesU.apellidoMaterno;
-                (document.getElementById("usuario-user") as HTMLInputElement).value = datosExistentesU.usuario;
-                (document.getElementById("correo-user") as HTMLInputElement).value = datosExistentesU.correo;
-                (document.getElementById("telefono-user") as HTMLInputElement).value = datosExistentesU.telefono.toString();
-                (document.getElementById("id_empresa-user") as HTMLSelectElement).value = datosExistentesU.id_empresa.toString();
+                (document.getElementById("nombre-usuario") as HTMLInputElement).value = datosExistentesU.nombre;
+                (document.getElementById("apellidoP-usuario") as HTMLInputElement).value = datosExistentesU.apellidoPaterno;
+                (document.getElementById("apellidoM-usuario") as HTMLInputElement).value = datosExistentesU.apellidoMaterno;
+                (document.getElementById("usuario-usuario") as HTMLInputElement).value = datosExistentesU.usuario;
+                (document.getElementById("correo-usuario") as HTMLInputElement).value = datosExistentesU.correo;
+                (document.getElementById("telefono-usuario") as HTMLInputElement).value = datosExistentesU.telefono.toString();
+                (document.getElementById("id_empresa-usuario") as HTMLSelectElement).value = datosExistentesU.id_empresa.toString();
             } else {
-                (document.getElementById("nombre-user") as HTMLInputElement).value = "";
-                (document.getElementById("apellidoP-user") as HTMLInputElement).value = "";
-                (document.getElementById("apellidoM-user") as HTMLInputElement).value = "";
-                (document.getElementById("usuario-user") as HTMLInputElement).value = "";
-                (document.getElementById("correo-user") as HTMLInputElement).value = "";
-                (document.getElementById("telefono-user") as HTMLInputElement).value = "";
-                (document.getElementById("id_empresa-user") as HTMLSelectElement).value = "0";
+                (document.getElementById("nombre-usuario") as HTMLInputElement).value = "";
+                (document.getElementById("apellidoP-usuario") as HTMLInputElement).value = "";
+                (document.getElementById("apellidoM-usuario") as HTMLInputElement).value = "";
+                (document.getElementById("usuario-usuario") as HTMLInputElement).value = "";
+                (document.getElementById("correo-usuario") as HTMLInputElement).value = "";
+                (document.getElementById("telefono-usuario") as HTMLInputElement).value = "";
+                (document.getElementById("id_empresa-usuario") as HTMLSelectElement).value = "0";
             }
-
-            // Configurar botón
-            document.getElementById("btn-guardar-user")!.onclick = () => {
+            document.getElementById("btn-guardar-usuario")!.onclick = () => {
                 this.guardarUsuario(esAgregar, datosExistentesU);
             }
             this._ventanaFormulario.mostrar();
@@ -168,13 +166,13 @@ namespace usuarios {
 
         private async guardarUsuario(esAgregar: boolean, datosExistentesU?: iUsuario) {
             const userNuevo: Partial<iUsuario> = {
-                nombre: (document.getElementById("nombre-user") as HTMLInputElement).value,
-                apellidoPaterno: (document.getElementById("apellidoP-user") as HTMLInputElement).value,
-                apellidoMaterno: (document.getElementById("apellidoM-user") as HTMLInputElement).value,
-                usuario: (document.getElementById("usuario-user") as HTMLInputElement).value,
-                correo: (document.getElementById("correo-user") as HTMLInputElement).value,
-                telefono: Number((document.getElementById("telefono-user") as HTMLInputElement).value),
-                id_empresa: Number((document.getElementById("id_empresa-user") as HTMLInputElement).value),
+                nombre: (document.getElementById("nombre-usuario") as HTMLInputElement).value,
+                apellidoPaterno: (document.getElementById("apellidoP-usuario") as HTMLInputElement).value,
+                apellidoMaterno: (document.getElementById("apellidoM-usuario") as HTMLInputElement).value,
+                usuario: (document.getElementById("usuario-usuario") as HTMLInputElement).value,
+                correo: (document.getElementById("correo-usuario") as HTMLInputElement).value,
+                telefono: Number((document.getElementById("telefono-usuario") as HTMLInputElement).value),
+                id_empresa: Number((document.getElementById("id_empresa-usuario") as HTMLInputElement).value),
             };
             if (esAgregar) {
                 const response = await fetch(`http://localhost:51743/Service1.svc/AgregarUsuario`, {
@@ -190,13 +188,10 @@ namespace usuarios {
                         Telefono: userNuevo.telefono
                     })
                 })
-
                 if (!response.ok) {
                     alert(`No se pudo guardar el usuario: ${response.status} ${response.statusText}`);
                     throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
                 }
-
-
                 const maxId = Math.max(0, ...Array.from(this.usuarios.keys()));
                 userNuevo.id = maxId + 1;
                 this.usuarios.set(userNuevo.id!, userNuevo as iUsuario);
@@ -228,25 +223,20 @@ namespace usuarios {
                     throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
                 }
                 this.usuarios.set(datosExistentesU.id, { ...datosExistentesU, ...userNuevo } as iUsuario);
-
                 alert(`Usuario "${userNuevo.nombre}" editada correctamente!`);
-
             }
-
             this.renderTabla(Array.from(this.usuarios.values()));
             this._ventanaFormulario.ocultar();
         }
 
         private abrirConfirmacion(usuario: iUsuario): void {
             const confirmacion = this._ventanaConfirmacion._contenido;
-
             let mensaje = confirmacion.select<HTMLParagraphElement>("p");
-
             // Si ya existe p, solo actualizamos el texto
             if (!mensaje.empty()) {
                 mensaje.text(`¿Estás seguro de que deseas eliminar el usuario "${usuario.nombre}"?`);
             } else {
-                confirmacion.append("h2").text("Confirmar eliminación");
+                confirmacion.append("h3").text("Confirmar eliminación");
                 confirmacion.append("p")
                     .text(`¿Estás seguro de que deseas eliminar el usuario "${usuario.nombre}"?`)
                     .style("margin-bottom", "20px");
@@ -261,14 +251,14 @@ namespace usuarios {
                                 method: "DELETE"
                             });
 
-                            if (!response.ok) {
+                            if (!response.ok) 
                                 throw new Error(`Error al borrar: ${response.status}`);
-                            }
-                            alert(`Usuario eliminado: ${usuario.nombre}`)
-
+                    
                             this.usuarios.delete(usuario.id);
                             this.renderTabla(Array.from(this.usuarios.values()));
-                            this._ventanaConfirmacion.ocultar();
+                            alert(`Usuario eliminado: ${usuario.nombre}`)
+
+                            this._ventanaConfirmacion.ocultar();  
                         }
                         catch (error) {
                             alert(`El usuario: ${usuario.nombre} no pudo ser eliminada`)
@@ -343,7 +333,6 @@ namespace usuarios {
             this.renderTabla(this.usuariosFiltrados);
         }
 
-
         //crear tabla base 
         private crearTabla(): void {
             const tabla = this._conten.append("table")
@@ -388,7 +377,7 @@ namespace usuarios {
             const flechas = cont.append("span")
                 .style("display", "flex")
                 .style("flex-direction", "column")
-                .style("line-height", "8px");
+                .style("line-height", "20px");
 
             const asc = flechas.append("span")
                 .attr("class", `flecha-asc-${campo}`)
@@ -397,9 +386,7 @@ namespace usuarios {
                 .style("color", "gray")
                 .text("▲")
                 .on("click", (event, d) => {
-                    if (this.elementoAntes) {
-                        this.elementoAntes.style("color", "gray");
-                    }
+                    if (this.elementoAntes) {this.elementoAntes.style("color", "gray");}
                     const datosOrdenados = ordenar(this.usuariosFiltrados, campo, true);
                     this.usuariosFiltrados = datosOrdenados;
                     this.renderTabla(datosOrdenados);
@@ -415,10 +402,7 @@ namespace usuarios {
                 .style("color", "gray")
                 .text("▼")
                 .on("click", (event, d) => {
-                    if (this.elementoAntes) {
-                        this.elementoAntes.style("color", "gray");
-                    }
-
+                    if (this.elementoAntes){ this.elementoAntes.style("color", "gray");}
                     const datosOrdenados = ordenar(this.usuariosFiltrados, campo, false);
                     this.usuariosFiltrados = datosOrdenados;
                     this.renderTabla(datosOrdenados);
@@ -429,7 +413,7 @@ namespace usuarios {
         }
 
         //extraer los datos y verificar que cumpla con la interfaz 
-        public async cargarrrrr(recargarJson: boolean = true) {
+        public async cargar(recargarJson: boolean = true) {
             if (recargarJson) {
                 try {
                     const response = await fetch("http://localhost:51743/Service1.svc/ObtenerUsuarios");
@@ -452,35 +436,7 @@ namespace usuarios {
                     }
                 } catch (error) {
                     console.error("Error al cargar o parsear datos.json:", error);
-                }
-                this.renderTabla(Array.from(this.usuarios.values()));
-                this.llenarSelectEmpresas();
-            }
-        }
-
-        public async cargar(recargarJson: boolean = true) {
-            if (recargarJson) {
-                try {
-                    const response = await fetch("./datos.json");
-                    const data = await response.json();
-
-                    for (let i = 0; i < data.length; i++) {
-                        const item = data[i];
-
-                        const userNuevo: iUsuario = {
-                            id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
-                            nombre: item.nombre ? String(item.nombre) : "",
-                            apellidoPaterno: item.apellidoPaterno ? String(item.apellidoPaterno) : "",
-                            apellidoMaterno: item.apellidoMaterno ? String(item.apellidoMaterno) : "",
-                            usuario: item.usuario ? String(item.usuario) : "",
-                            id_empresa: item.id_empresa !== undefined && item.id_empresa !== null ? Number(item.id_empresa) : 0,
-                            correo: item.correo ? String(item.correo) : "",
-                            telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0
-                        }
-                        this.usuarios.set(userNuevo.id, userNuevo);
-                    }
-                } catch (error) {
-                    console.error("Error al cargar o parsear datos.json:", error);
+                    alert("``Error al obtener datos de usuarios``")
                 }
 
                 this.usuariosFiltrados = Array.from(this.usuarios.values());
@@ -489,12 +445,9 @@ namespace usuarios {
             }
         }
 
-        //renderizar la tabla al agregar, editar y eliminar
         public renderTabla(data: iUsuario[]): void {
             const tbody = d3.select("#tabla-usuarios-body");
-
             const columnas = ['nombre', 'apellidoPaterno', 'apellidoMaterno', 'usuario', 'correo', 'telefono', 'id_empresa'];
-
             const filas = tbody.selectAll<HTMLTableRowElement, iUsuario>("tr")
                 .data(data, d => d.id)
                 .join(

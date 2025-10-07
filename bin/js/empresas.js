@@ -41,7 +41,6 @@ var empresas;
             console.log(this.empresas);
             return this.empresas;
         }
-        ;
         //Pantallas principales
         pantallaEmpresa() {
             this._ventanaEmpresa = new ventanaControl.ventanaControl({
@@ -54,7 +53,6 @@ var empresas;
             });
             this._conten = this._ventanaEmpresa._contenedor;
         }
-        ;
         formularioEmpresa() {
             this._ventanaFormulario = new ventanaControl.ventanaControl({
                 id: "modal-empresa",
@@ -68,12 +66,11 @@ var empresas;
                 }
             });
         }
-        ;
         confirmacionEmpresa() {
             this._ventanaConfirmacion = new ventanaControl.ventanaControl({
                 id: "condirmacion-empresa",
                 ancho: 400,
-                alto: 350,
+                alto: 200,
                 colorFondo: "#e39883ff",
                 titulo: "Empresa",
                 modal: true,
@@ -101,7 +98,6 @@ var empresas;
                 .attr("id", "btn-guardar-empre")
                 .style("margin-right", "10px");
         }
-        ;
         //Mostrar modal de agregar, editar o eliminar y hacer lo correspondiente
         abrirFormulario(esAgregar, datosExistentes) {
             d3.select("#titulo-modal-empre").text(esAgregar ? "Agregar empresa" : "Editar empresa");
@@ -124,7 +120,6 @@ var empresas;
             };
             this._ventanaFormulario.mostrar();
         }
-        ;
         guardarEmpresa(esAgregar, datosExistentes) {
             return __awaiter(this, void 0, void 0, function* () {
                 const nuevaEmpresa = {
@@ -146,9 +141,6 @@ var empresas;
                             FechaRegistro: nuevaEmpresa.fechaRegistro
                         })
                     });
-                    // Leer la respuesta como JSON
-                    const data = yield response.json();
-                    console.log("datos de data:", data);
                     if (!response.ok) {
                         alert(`No se pudo guardar la empresa: ${response.status} ${response.statusText}`);
                         throw new Error(`Error en la petición: ${response.status} ${response.statusText}`);
@@ -156,7 +148,6 @@ var empresas;
                     const maxId = Math.max(0, ...Array.from(this.empresas.keys()));
                     nuevaEmpresa.id = maxId + 1;
                     this.empresas.set(nuevaEmpresa.id, nuevaEmpresa);
-                    // Notificar al usuario
                     alert("¡Empresa guardada correctamente!");
                 }
                 else if (datosExistentes) {
@@ -188,7 +179,6 @@ var empresas;
                 this.notificarCambio();
             });
         }
-        ;
         abrirConfirmacion(empresa) {
             const confirmacion = this._ventanaConfirmacion._contenido;
             let mensaje = confirmacion.select("p");
@@ -197,7 +187,7 @@ var empresas;
                 mensaje.text(`¿Estás seguro de que deseas eliminar la empresa "${empresa.nombre}"?`);
             }
             else {
-                confirmacion.append("h2").text("Confirmar eliminación");
+                confirmacion.append("h3").text("Confirmar eliminación");
                 confirmacion.append("p")
                     .text(`¿Estás seguro de que deseas eliminar la empresa "${empresa.nombre}"?`)
                     .style("margin-bottom", "20px");
@@ -212,11 +202,11 @@ var empresas;
                         if (!response.ok) {
                             throw new Error(`Error al borrar: ${response.status}`);
                         }
-                        alert(`Empresa eliminada:  ${empresa.nombre}`);
                         this.empresas.delete(empresa.id);
                         this.renderTabla(Array.from(this.empresas.values()));
                         this._ventanaConfirmacion.ocultar();
                         this.notificarCambio();
+                        alert(`Empresa eliminada:  ${empresa.nombre}`);
                     }
                     catch (error) {
                         alert(`La empresa: ${empresa.nombre} no pudo ser eliminada`);
@@ -226,7 +216,6 @@ var empresas;
             }
             this._ventanaConfirmacion.mostrar();
         }
-        ;
         //Controles de busqueda por nombre y boton de agregar nueva empresa
         crearControles() {
             const contenedorInput = this._conten
@@ -250,7 +239,6 @@ var empresas;
                 .style("margin-left", "auto")
                 .on("click", () => this.abrirFormulario(true));
         }
-        ;
         filtrar(nombre) {
             this.empresasFiltrados = Array.from(this.empresas.values()) //map a array 
                 .filter(u => {
@@ -260,7 +248,6 @@ var empresas;
             });
             this.renderTabla(this.empresasFiltrados);
         }
-        ;
         //Crear la tabla base 
         crearTabla() {
             const tabla = this._conten.append("table")
@@ -283,7 +270,6 @@ var empresas;
             //Cuerpo de tabla
             tabla.append("tbody").attr("id", "tabla-empresas-body");
         }
-        ;
         crearColumnaOrdenable(titulo, campo) {
             const th = this.trHead.append("th")
                 .style("border", "1px solid black")
@@ -330,9 +316,8 @@ var empresas;
                 this.elementoAntes = ele;
             });
         }
-        ;
         //extraer los datos y verificar que cumpla con la interfaz 
-        cargarrrrr() {
+        cargar() {
             return __awaiter(this, arguments, void 0, function* (recargarJson = true) {
                 if (recargarJson) {
                     try {
@@ -356,43 +341,13 @@ var empresas;
                     }
                     catch (error) {
                         console.error("Error al cargar o parsear empresas.json:", error);
-                    }
-                    this.renderTabla(Array.from(this.empresas.values()));
-                    console.log(Array.from(this.empresas.values()));
-                }
-            });
-        }
-        ;
-        //extraer los datos y verificar que cumpla con la interfaz 
-        cargar() {
-            return __awaiter(this, arguments, void 0, function* (recargarJson = true) {
-                if (recargarJson) {
-                    try {
-                        const response = yield fetch("./empresas.json");
-                        const data = yield response.json();
-                        for (let i = 0; i < data.length; i++) {
-                            const item = data[i];
-                            const empreNueva = {
-                                id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
-                                nombre: item.nombre ? String(item.nombre) : "",
-                                rfc: item.rfc ? String(item.rfc) : "",
-                                telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0,
-                                activo: item.activo !== undefined && item.activo !== null ? item.activo == true || item.activo === "true" : false,
-                                fechaRegistro: item.fechaRegistro ? new Date(item.fechaRegistro) : new Date()
-                            };
-                            this.empresas.set(empreNueva.id, empreNueva);
-                            console.log("nueva empresa" + empreNueva.fechaRegistro);
-                        }
-                    }
-                    catch (error) {
-                        console.error("Error al cargar o parsear empresas.json:", error);
+                        alert("``Error al obtener datos de las empresas``");
                     }
                     this.empresasFiltrados = Array.from(this.empresas.values());
                     this.renderTabla(this.empresasFiltrados);
                 }
             });
         }
-        ;
         //renderizar la tabla al agregar, editar y eliminar
         renderTabla(data) {
             const tbody = d3.select("#tabla-empresas-body");
@@ -459,15 +414,12 @@ var empresas;
                 return update;
             }, exit => exit.remove());
         }
-        ;
         abrirPantallaEmpresas() {
             this._ventanaEmpresa.mostrar();
         }
-        ;
         cerrarPantallaEmpresas() {
             this._ventanaEmpresa.ocultar();
         }
-        ;
     }
     empresas.C_empresas = C_empresas;
 })(empresas || (empresas = {}));

@@ -51,7 +51,7 @@ var usuarios;
             this._ventanaConfirmacion = new ventanaControl.ventanaControl({
                 id: "condirmacion-usuario",
                 ancho: 400,
-                alto: 350,
+                alto: 200,
                 colorFondo: "#e39883ff",
                 titulo: "Usuario",
                 modal: true,
@@ -61,33 +61,34 @@ var usuarios;
         //Contenido del modal de usuarios
         contenidoFormulario() {
             const formulario = this._ventanaFormulario._contenido;
-            formulario.append("h3").attr("id", "titulo-modal-user");
+            formulario.append("h3").attr("id", "titulo-form");
             formulario.append("p").text("Nombre");
-            formulario.append("input").attr("id", "nombre-user");
+            formulario.append("input").attr("id", "nombre-usuario");
             formulario.append("p").text("Apellido paterno");
-            formulario.append("input").attr("id", "apellidoP-user");
+            formulario.append("input").attr("id", "apellidoP-usuario");
             formulario.append("p").text("Apellido materno");
-            formulario.append("input").attr("id", "apellidoM-user");
+            formulario.append("input").attr("id", "apellidoM-usuario");
             formulario.append("p").text("Usuario");
-            formulario.append("input").attr("id", "usuario-user");
+            formulario.append("input").attr("id", "usuario-usuario");
             formulario.append("p").text("Correo");
-            formulario.append("input").attr("id", "correo-user");
+            formulario.append("input").attr("id", "correo-usuario");
             formulario.append("p").text("Teléfono");
-            formulario.append("input").attr("id", "telefono-user");
+            formulario.append("input").attr("id", "telefono-usuario");
             formulario.append("p").text("Empresa");
-            formulario.append("select").attr("id", "id_empresa-user");
-            this.llenarSelectEmpresasModal("id_empresa-user");
+            formulario.append("select").attr("id", "id_empresa-usuario");
+            this.llenarSelectEmpresasModal("id_empresa-usuario");
             formulario.append("br");
             formulario.append("br");
             formulario.append("button")
                 .text("Guardar")
-                .attr("id", "btn-guardar-user")
+                .attr("id", "btn-guardar-usuario")
                 .style("margin-right", "10px");
         }
         llenarSelectEmpresasModal(idSelect) {
             const select = d3.select(`#${idSelect}`);
             console.log(select);
             const empresasArray = Array.from(this.empresas.getEmpresas().values());
+            console.log("empresa", empresasArray);
             select.selectAll("option").remove();
             select.append("option")
                 .attr("selected", true)
@@ -103,28 +104,27 @@ var usuarios;
         }
         //Mostrar modal de agregar, editar o eliminar y hacer lo correspondiente
         abrirFormulario(esAgregar, datosExistentesU) {
-            d3.select("#titulo-modal-user").text(esAgregar ? "Agregar usuario" : "Editar usuario");
+            d3.select("#titulo-form").text(esAgregar ? "Agregar usuario" : "Editar usuario");
             // Llenar valores
             if (!esAgregar && datosExistentesU) {
-                document.getElementById("nombre-user").value = datosExistentesU.nombre;
-                document.getElementById("apellidoP-user").value = datosExistentesU.apellidoPaterno;
-                document.getElementById("apellidoM-user").value = datosExistentesU.apellidoMaterno;
-                document.getElementById("usuario-user").value = datosExistentesU.usuario;
-                document.getElementById("correo-user").value = datosExistentesU.correo;
-                document.getElementById("telefono-user").value = datosExistentesU.telefono.toString();
-                document.getElementById("id_empresa-user").value = datosExistentesU.id_empresa.toString();
+                document.getElementById("nombre-usuario").value = datosExistentesU.nombre;
+                document.getElementById("apellidoP-usuario").value = datosExistentesU.apellidoPaterno;
+                document.getElementById("apellidoM-usuario").value = datosExistentesU.apellidoMaterno;
+                document.getElementById("usuario-usuario").value = datosExistentesU.usuario;
+                document.getElementById("correo-usuario").value = datosExistentesU.correo;
+                document.getElementById("telefono-usuario").value = datosExistentesU.telefono.toString();
+                document.getElementById("id_empresa-usuario").value = datosExistentesU.id_empresa.toString();
             }
             else {
-                document.getElementById("nombre-user").value = "";
-                document.getElementById("apellidoP-user").value = "";
-                document.getElementById("apellidoM-user").value = "";
-                document.getElementById("usuario-user").value = "";
-                document.getElementById("correo-user").value = "";
-                document.getElementById("telefono-user").value = "";
-                document.getElementById("id_empresa-user").value = "0";
+                document.getElementById("nombre-usuario").value = "";
+                document.getElementById("apellidoP-usuario").value = "";
+                document.getElementById("apellidoM-usuario").value = "";
+                document.getElementById("usuario-usuario").value = "";
+                document.getElementById("correo-usuario").value = "";
+                document.getElementById("telefono-usuario").value = "";
+                document.getElementById("id_empresa-usuario").value = "0";
             }
-            // Configurar botón
-            document.getElementById("btn-guardar-user").onclick = () => {
+            document.getElementById("btn-guardar-usuario").onclick = () => {
                 this.guardarUsuario(esAgregar, datosExistentesU);
             };
             this._ventanaFormulario.mostrar();
@@ -132,13 +132,13 @@ var usuarios;
         guardarUsuario(esAgregar, datosExistentesU) {
             return __awaiter(this, void 0, void 0, function* () {
                 const userNuevo = {
-                    nombre: document.getElementById("nombre-user").value,
-                    apellidoPaterno: document.getElementById("apellidoP-user").value,
-                    apellidoMaterno: document.getElementById("apellidoM-user").value,
-                    usuario: document.getElementById("usuario-user").value,
-                    correo: document.getElementById("correo-user").value,
-                    telefono: Number(document.getElementById("telefono-user").value),
-                    id_empresa: Number(document.getElementById("id_empresa-user").value),
+                    nombre: document.getElementById("nombre-usuario").value,
+                    apellidoPaterno: document.getElementById("apellidoP-usuario").value,
+                    apellidoMaterno: document.getElementById("apellidoM-usuario").value,
+                    usuario: document.getElementById("usuario-usuario").value,
+                    correo: document.getElementById("correo-usuario").value,
+                    telefono: Number(document.getElementById("telefono-usuario").value),
+                    id_empresa: Number(document.getElementById("id_empresa-usuario").value),
                 };
                 if (esAgregar) {
                     const response = yield fetch(`http://localhost:51743/Service1.svc/AgregarUsuario`, {
@@ -201,7 +201,7 @@ var usuarios;
                 mensaje.text(`¿Estás seguro de que deseas eliminar el usuario "${usuario.nombre}"?`);
             }
             else {
-                confirmacion.append("h2").text("Confirmar eliminación");
+                confirmacion.append("h3").text("Confirmar eliminación");
                 confirmacion.append("p")
                     .text(`¿Estás seguro de que deseas eliminar el usuario "${usuario.nombre}"?`)
                     .style("margin-bottom", "20px");
@@ -213,12 +213,11 @@ var usuarios;
                         const response = yield fetch(`http://localhost:51743/Service1.svc/BorrarUsuario/${usuario.id}`, {
                             method: "DELETE"
                         });
-                        if (!response.ok) {
+                        if (!response.ok)
                             throw new Error(`Error al borrar: ${response.status}`);
-                        }
-                        alert(`Usuario eliminado: ${usuario.nombre}`);
                         this.usuarios.delete(usuario.id);
                         this.renderTabla(Array.from(this.usuarios.values()));
+                        alert(`Usuario eliminado: ${usuario.nombre}`);
                         this._ventanaConfirmacion.ocultar();
                     }
                     catch (error) {
@@ -319,7 +318,7 @@ var usuarios;
             const flechas = cont.append("span")
                 .style("display", "flex")
                 .style("flex-direction", "column")
-                .style("line-height", "8px");
+                .style("line-height", "20px");
             const asc = flechas.append("span")
                 .attr("class", `flecha-asc-${campo}`)
                 .style("cursor", "pointer")
@@ -354,7 +353,7 @@ var usuarios;
             });
         }
         //extraer los datos y verificar que cumpla con la interfaz 
-        cargarrrrr() {
+        cargar() {
             return __awaiter(this, arguments, void 0, function* (recargarJson = true) {
                 if (recargarJson) {
                     try {
@@ -377,35 +376,7 @@ var usuarios;
                     }
                     catch (error) {
                         console.error("Error al cargar o parsear datos.json:", error);
-                    }
-                    this.renderTabla(Array.from(this.usuarios.values()));
-                    this.llenarSelectEmpresas();
-                }
-            });
-        }
-        cargar() {
-            return __awaiter(this, arguments, void 0, function* (recargarJson = true) {
-                if (recargarJson) {
-                    try {
-                        const response = yield fetch("./datos.json");
-                        const data = yield response.json();
-                        for (let i = 0; i < data.length; i++) {
-                            const item = data[i];
-                            const userNuevo = {
-                                id: item.id !== undefined && item.id !== null ? Number(item.id) : 0,
-                                nombre: item.nombre ? String(item.nombre) : "",
-                                apellidoPaterno: item.apellidoPaterno ? String(item.apellidoPaterno) : "",
-                                apellidoMaterno: item.apellidoMaterno ? String(item.apellidoMaterno) : "",
-                                usuario: item.usuario ? String(item.usuario) : "",
-                                id_empresa: item.id_empresa !== undefined && item.id_empresa !== null ? Number(item.id_empresa) : 0,
-                                correo: item.correo ? String(item.correo) : "",
-                                telefono: item.telefono !== undefined && item.telefono !== null ? Number(item.telefono) : 0
-                            };
-                            this.usuarios.set(userNuevo.id, userNuevo);
-                        }
-                    }
-                    catch (error) {
-                        console.error("Error al cargar o parsear datos.json:", error);
+                        alert("``Error al obtener datos de usuarios``");
                     }
                     this.usuariosFiltrados = Array.from(this.usuarios.values());
                     this.renderTabla(this.usuariosFiltrados);
@@ -413,7 +384,6 @@ var usuarios;
                 }
             });
         }
-        //renderizar la tabla al agregar, editar y eliminar
         renderTabla(data) {
             const tbody = d3.select("#tabla-usuarios-body");
             const columnas = ['nombre', 'apellidoPaterno', 'apellidoMaterno', 'usuario', 'correo', 'telefono', 'id_empresa'];
